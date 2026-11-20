@@ -1,11 +1,73 @@
 name: Gran Premio de Canadá
 round: 7
-
 qualifying:
   weather:
-  results: []
-
+    type: drizzle
+    chance: 23
+  results:
+    - driver: john-cannon
+      time: 1:22.948
+    - driver: andrej-vidmar
+      time: 1:22.960
+    - driver: jose-reckziegel
+      time: 1:23.010
+    - driver: katarzyna-piorecka
+      time: 1:23.043
+    - driver: juan-barnard
+      time: 1:23.075
+    - driver: remco-raveel
+      time: 1:23.084
+    - driver: mitja-prevodnik
+      time: 1:23.109
+    - driver: madalynn-clara
+      time: 1:23.281
+    - driver: robert-kubica-iv
+      time: 1:23.350
+    - driver: philippe-saintgermain-iii
+      time: 1:23.512
+    - driver: nacer-gonza
+      time: 1:23.199
+    - driver: brendan-mcgee
+      time: 1:23.213
+    - driver: fabricio-ze-cruz
+      time: 1:23.382
+    - driver: antonio-mateus
+      time: 1:23.395
+    - driver: carlos-luque
+      time: 1:23.415
+    - driver: miguel-llorens
+      time: 1:23.578
+    - driver: loki-asen
+      time: 1:23.683
+    - driver: jan-pawlowski
+      time: 1:23.808
+    - driver: ryszard-ochodzki
+      time: 1:23.821
+    - driver: bernardo-reckziegel
+      time: 1:24.556
+    - driver: clecio-osvaldo-pinto
+      time: 1:24.685
+    - driver: joao-carlos-eduardo
+      time: 1:24.772
+    - driver: aleksey-romadov
+      time: 1:24.821
+    - driver: aljaz-zupancic
+      time: 1:24.899
+    - driver: gianluca-gonza
+      time: 1:25.140
+    - driver: zdenek-vojtech
+      time: 1:25.270
+    - driver: majo-michalovic
+      time: 1:25.321
+    - driver: gregory-moore
+      time: 1:25.374
+    - driver: james-berg
+      time: 1:25.398
+    - driver: andrea-croquentio
+      time: 1:25.597
 race:
   weather:
-  fastestLap:
+    type: sunny
+    chance: 0
+  fastestLap: null
   results: []
