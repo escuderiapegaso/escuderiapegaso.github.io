@@ -1,11 +1,129 @@
 name: Gran Premio de Miami
 round: 6
-
 qualifying:
   weather:
+    type: sunny
+    chance: 0
   results: []
-
 race:
   weather:
-  fastestLap:
-  results: []
+    type: mostly-sunny
+    chance: 0
+  fastestLap: null
+  results:
+    - driver: katarzyna-piorecka
+      laps: 57
+      time: 1:32:21.764
+      dnf: false
+    - driver: remco-raveel
+      laps: 57
+      time: 1:32:22.478
+      dnf: false
+    - driver: madalynn-clara
+      laps: 57
+      time: 1:32:23.935
+      dnf: false
+    - driver: jose-reckziegel
+      laps: 57
+      time: 1:32:24.706
+      dnf: false
+    - driver: john-cannon
+      laps: 57
+      time: 1:32:25.264
+      dnf: false
+    - driver: juan-barnard
+      laps: 57
+      time: 1:32:26.539
+      dnf: false
+    - driver: antonio-mateus
+      laps: 57
+      time: 1:32:28.158
+      dnf: false
+    - driver: carlos-luque
+      laps: 57
+      time: 1:32:31.145
+      dnf: false
+    - driver: loki-asen
+      laps: 57
+      time: 1:32:32.495
+      dnf: false
+    - driver: nacer-gonza
+      laps: 57
+      time: 1:32:33.101
+      dnf: false
+    - driver: brendan-mcgee
+      laps: 57
+      time: 1:32:33.655
+      dnf: false
+    - driver: miguel-llorens
+      laps: 57
+      time: 1:32:38.087
+      dnf: false
+    - driver: ryszard-ochodzki
+      laps: 57
+      time: 1:32:40.116
+      dnf: false
+    - driver: jan-pawlowski
+      laps: 57
+      time: 1:32:40.765
+      dnf: false
+    - driver: aljaz-zupancic
+      laps: 57
+      time: 1:32:41.377
+      dnf: false
+    - driver: bernardo-reckziegel
+      laps: 57
+      time: 1:32:47.133
+      dnf: false
+    - driver: joao-carlos-eduardo
+      laps: 57
+      time: 1:32:47.647
+      dnf: false
+    - driver: aleksey-romadov
+      laps: 57
+      time: 1:32:49.315
+      dnf: false
+    - driver: andrea-croquentio
+      laps: 57
+      time: 1:32:54.714
+      dnf: false
+    - driver: majo-michalovic
+      laps: 57
+      time: 1:32:55.387
+      dnf: false
+    - driver: gianluca-gonza
+      laps: 57
+      time: 1:32:58.315
+      dnf: false
+    - driver: james-berg
+      laps: 57
+      time: 1:33:00.120
+      dnf: false
+    - driver: zdenek-vojtech
+      laps: 57
+      time: 1:33:44.619
+      dnf: false
+    - driver: clecio-osvaldo-pinto
+      laps: 53
+      time: ''
+      dnf: true
+    - driver: mitja-prevodnik
+      laps: 52
+      time: ''
+      dnf: true
+    - driver: fabricio-ze-cruz
+      laps: 47
+      time: ''
+      dnf: true
+    - driver: robert-kubica-iv
+      laps: 47
+      time: ''
+      dnf: true
+    - driver: gregory-moore
+      laps: 39
+      time: ''
+      dnf: true
+    - driver: andrej-vidmar
+      laps: 13
+      time: ''
+      dnf: true
