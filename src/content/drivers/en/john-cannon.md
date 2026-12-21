@@ -1,7 +1,7 @@
 ---
 birthDay: 26
 birthSeason: 49
-birthplace: ''
+birthplace: London, Canada
 career:
   - team: Red Bull
     from: 63
