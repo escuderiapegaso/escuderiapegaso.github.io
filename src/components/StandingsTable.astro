@@ -1,0 +1,181 @@
+---
+/**
+ * Clasificación del campeonato (pilotos o constructores).
+ * La Escudería Pegaso y sus pilotos salen resaltados en amarillo.
+ */
+import Helmet from './Helmet.astro';
+import TeamEmblem from './TeamEmblem.astro';
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import { OWN_TEAM } from '../data/races';
+import type { DriverStanding, TeamStanding } from '../data/stats';
+
+type Props =
+  | { lang: Lang; kind: 'drivers'; rows: DriverStanding[]; caption: string }
+  | { lang: Lang; kind: 'teams'; rows: TeamStanding[]; caption: string };
+
+const { lang, kind, rows, caption } = Astro.props;
+const t = useTranslations(lang);
+const c = t.races.cols;
+---
+
+<div class="table-wrap">
+  <table class:list={['standings', `standings--${kind}`]}>
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="col-pos">{c.pos}</th>
+        {kind === 'drivers' && <th scope="col">{c.driver}</th>}
+        <th scope="col" class="col-team">{c.team}</th>
+        <th scope="col" class="col-num col-wins">{t.standings.wins}</th>
+        <th scope="col" class="col-num col-pts">{c.points}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        kind === 'drivers'
+          ? (rows as DriverStanding[]).map((r) => {
+              const own = r.team.id === OWN_TEAM;
+              return (
+                <tr class:list={{ 'is-own': own }}>
+                  <td class="col-pos">{r.pos}</td>
+                  <th scope="row">
+                    <span class="cell">
+                      <Helmet driver={r.driver} team={r.team} />
+                      <span class="name">
+                        {r.driver.name}
+                        {own && <span class="visually-hidden"> ({t.races.ownDriver})</span>}
+                      </span>
+                    </span>
+                  </th>
+                  <td class="col-team">
+                    <span class="cell">
+                      <span class="stripe" style={`background:${r.team.color}`} aria-hidden="true" />
+                      <TeamEmblem team={r.team} />
+                      <span class="team-name">{r.team.name}</span>
+                    </span>
+                  </td>
+                  <td class="col-num col-wins">{r.wins || '—'}</td>
+                  <td class="col-num col-pts">{r.points}</td>
+                </tr>
+              );
+            })
+          : (rows as TeamStanding[]).map((r) => (
+              <tr class:list={{ 'is-own': r.team.id === OWN_TEAM }}>
+                <td class="col-pos">{r.pos}</td>
+                <th scope="row" class="col-team">
+                  <span class="cell">
+                    <span class="stripe" style={`background:${r.team.color}`} aria-hidden="true" />
+                    <TeamEmblem team={r.team} size={28} />
+                    <span class="name">{r.team.name}</span>
+                  </span>
+                </th>
+                <td class="col-num col-wins">{r.wins || '—'}</td>
+                <td class="col-num col-pts">{r.points}</td>
+              </tr>
+            ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--c-line);
+  }
+
+  .standings {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .standings th,
+  .standings td {
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .standings thead th {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+    background: var(--c-surface);
+  }
+
+  .standings tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .standings tbody th {
+    font-weight: 600;
+  }
+
+  .col-pos {
+    width: 3.25rem;
+    text-align: center !important;
+    font-weight: 700;
+  }
+
+  .col-num {
+    width: 6rem;
+    text-align: right !important;
+  }
+
+  .col-pts {
+    font-weight: 700;
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .stripe {
+    width: 4px;
+    height: 1.4rem;
+    border-radius: 1px;
+  }
+
+  .team-name {
+    color: var(--c-text-muted);
+  }
+
+  /* Escudería Pegaso */
+  .is-own > * {
+    background: #fff6b3;
+  }
+
+  .is-own .col-pos {
+    box-shadow: inset 4px 0 0 var(--c-chev-yellow);
+  }
+
+  .is-own .team-name {
+    color: var(--c-text);
+  }
+
+  @media (max-width: 719.98px) {
+    .standings th,
+    .standings td {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .standings--drivers .team-name,
+    .col-wins {
+      display: none;
+    }
+
+    .standings--drivers thead .col-team {
+      font-size: 0;
+    }
+  }
+</style>

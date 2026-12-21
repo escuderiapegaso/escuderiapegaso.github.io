@@ -114,6 +114,19 @@ collections:
           - { label: Arriba, value: '50% 20%' }
           - { label: Abajo, value: '50% 80%' }
 
+      - name: drivers
+        label: Pilotos de los que trata (opcional)
+        hint: 'La noticia saldrá en la ficha de esos pilotos. Si el título o la entradilla ya nombran al piloto, sale sola.'
+        widget: relation
+        collection: grids
+        file: grid-68
+        value_field: drivers.*.id
+        display_fields: ['drivers.*.name']
+        search_fields: ['drivers.*.name']
+        multiple: true
+        required: false
+        i18n: duplicate
+
       - name: draft
         label: Borrador (no publicar)
         widget: boolean
@@ -169,6 +182,59 @@ collections:
       - name: body
         label: Biografía
         hint: 'Se abre con «Ver más». Si la dejas vacía, la tarjeta no tiene botón.'
+        widget: richtext
+        required: false
+        i18n: true
+
+  # ---------------------------------------------------------------------------
+  # Fichas de los pilotos del equipo (páginas Equipo → John Cannon, Remco Raveel)
+  # Dorsal, país y casco se editan en «Parrillas»; el retrato es
+  # src/assets/drivers/<id>.png. La temporada se calcula con los resultados.
+  # ---------------------------------------------------------------------------
+  - name: drivers
+    label: Equipo · Pilotos
+    label_singular: Piloto
+    description: Datos personales, trayectoria y biografía de los pilotos. La temporada en curso se calcula sola con los resultados.
+    folder: /src/content/drivers
+    extension: md
+    format: frontmatter
+    create: false
+    delete: false
+    i18n: true
+    summary: '{{slug}}'
+    fields:
+      - { name: birthDay, label: 'Nacimiento: día', hint: 'Día de MRC, p. ej. 26.', widget: number, value_type: int, min: 1, required: false, i18n: duplicate }
+      - { name: birthSeason, label: 'Nacimiento: temporada', hint: 'P. ej. 49. La edad se calcula sola.', widget: number, value_type: int, min: 1, required: false, i18n: duplicate }
+      - { name: birthplace, label: Lugar de nacimiento, widget: string, required: false, i18n: true }
+      - name: career
+        label: Equipos en F1
+        label_singular: Equipo
+        hint: 'Del primero al último. Deja «Hasta» vacío en el equipo actual. El debut es la primera temporada.'
+        widget: list
+        required: false
+        i18n: duplicate
+        summary: '{{fields.team}} · T{{fields.from}}–{{fields.to}}'
+        fields:
+          - { name: team, label: Equipo, widget: string }
+          - { name: from, label: Desde (temporada), widget: number, value_type: int, min: 1 }
+          - { name: to, label: Hasta (temporada), widget: number, value_type: int, min: 1, required: false }
+      - name: statsBefore
+        label: Cifras de F1 anteriores
+        hint: 'Sus cifras de toda la carrera hasta el final de la temporada indicada. La web suma sola las temporadas siguientes con los resultados guardados. Si lo dejas vacío, solo se cuentan esos resultados.'
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: season, label: Hasta la temporada (incluida), widget: number, value_type: int, min: 1, default: 67, required: false }
+          - { name: starts, label: Grandes Premios, widget: number, value_type: int, min: 0, required: false }
+          - { name: wins, label: Victorias, widget: number, value_type: int, min: 0, required: false }
+          - { name: podiums, label: Podios, widget: number, value_type: int, min: 0, required: false }
+          - { name: poles, label: Poles, widget: number, value_type: int, min: 0, required: false }
+          - { name: fastestLaps, label: Vueltas rápidas, widget: number, value_type: int, min: 0, required: false }
+          - { name: points, label: Puntos, widget: number, value_type: float, min: 0, required: false }
+          - { name: titles, label: Títulos mundiales, widget: number, value_type: int, min: 0, required: false }
+      - name: body
+        label: Biografía
         widget: richtext
         required: false
         i18n: true

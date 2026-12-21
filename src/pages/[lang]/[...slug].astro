@@ -15,6 +15,7 @@ import NewsListView from '../../views/NewsListView.astro';
 import RacesListView from '../../views/RacesListView.astro';
 import RaceView from '../../views/RaceView.astro';
 import TeamView from '../../views/TeamView.astro';
+import DriverView from '../../views/DriverView.astro';
 import ComingSoonView from '../../views/ComingSoonView.astro';
 import { langs, type Lang } from '../../i18n/config';
 import { routes, type RouteKey } from '../../i18n/routes';
@@ -86,6 +87,7 @@ if (entry) {
 } else if (person) {
   title = person.role === 'teamPrincipal' ? 'nicorz' : person.name;
   kicker = person.role === 'teamPrincipal' ? t.common.teamPrincipal : `${t.common.driver} #${person.number}`;
+  if (person.role === 'driver') description = `${t.team.officialDriver} · ${t.site.name} · #${person.number}`;
 } else if (routeKey !== 'home') {
   title = t.pages[routeKey as keyof typeof t.pages];
 }
@@ -97,6 +99,8 @@ if (entry) {
       <ArticleView lang={lang} entry={entry} />
     ) : raceIndex !== undefined ? (
       <RaceView lang={lang} index={raceIndex} />
+    ) : person?.role === 'driver' ? (
+      <DriverView lang={lang} person={person} />
     ) : routeKey === 'home' ? (
       <HomeView lang={lang} />
     ) : routeKey === 'news' ? (

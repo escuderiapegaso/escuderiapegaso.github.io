@@ -41,6 +41,52 @@ interface UIStrings {
   article: { back: string; published: string; more: string; viewAll: string };
   newsList: { intro: string; filter: string; all: string; loadMore: string; empty: string; results: string };
   team: { officialDriver: string; management: string; viewMore: string; close: string };
+  driver: {
+    nationality: string;
+    birth: string;
+    birthValue: string;
+    age: string;
+    ageValue: string;
+    birthplace: string;
+    debut: string;
+    seasonValue: string;
+    seasonsAtTeam: string;
+    seasonTitle: string;
+    championship: string;
+    of: string;
+    points: string;
+    wins: string;
+    podiums: string;
+    poles: string;
+    fastestLaps: string;
+    best: string;
+    starts: string;
+    titles: string;
+    chartTitle: string;
+    chartSummary: string;
+    raceByRace: string;
+    gp: string;
+    notStarted: string;
+    careerTitle: string;
+    careerSince: string;
+    careerUntil: string;
+    teams: string;
+    present: string;
+    bio: string;
+    helmet: string;
+    news: string;
+    teammate: string;
+    backToTeam: string;
+    standingsLink: string;
+  };
+  standings: {
+    calendar: string;
+    drivers: string;
+    teams: string;
+    afterRound: string;
+    empty: string;
+    wins: string;
+  };
   races: {
     intro: string;
     done: string;
@@ -146,6 +192,52 @@ export const ui: Record<Lang, UIStrings> = {
       results: '{n} noticias',
     },
     team: { officialDriver: 'Piloto oficial', management: 'Equipo directivo', viewMore: 'Ver más', close: 'Cerrar' },
+    driver: {
+      nationality: 'Nacionalidad',
+      birth: 'Nacimiento',
+      birthValue: 'Día {day} de la temporada {season}',
+      age: 'Edad',
+      ageValue: '{n} años',
+      birthplace: 'Lugar de nacimiento',
+      debut: 'Debut en F1',
+      seasonValue: 'Temporada {season}',
+      seasonsAtTeam: 'Temporadas en Pegaso',
+      seasonTitle: 'Temporada {season}',
+      championship: 'Campeonato',
+      of: 'de {total}',
+      points: 'Puntos',
+      wins: 'Victorias',
+      podiums: 'Podios',
+      poles: 'Poles',
+      fastestLaps: 'Vueltas rápidas',
+      best: 'Mejor resultado',
+      starts: 'Grandes Premios',
+      titles: 'Títulos',
+      chartTitle: 'Puntos acumulados',
+      chartSummary: 'Tras la ronda {n}: {a}, {pa} puntos; {b}, {pb} puntos.',
+      raceByRace: 'Gran Premio a Gran Premio',
+      gp: 'Gran Premio',
+      notStarted: 'La temporada empieza el {date}.',
+      careerTitle: 'Trayectoria en F1',
+      careerSince: 'Cifras desde la temporada {season}.',
+      careerUntil: 'Sus cifras hasta la temporada {season}, más los resultados posteriores.',
+      teams: 'Equipos',
+      present: 'actualidad',
+      bio: 'Biografía',
+      helmet: 'Casco',
+      news: 'Noticias',
+      teammate: 'Compañero de equipo',
+      backToTeam: 'Volver al equipo',
+      standingsLink: 'Ver la clasificación',
+    },
+    standings: {
+      calendar: 'Calendario',
+      drivers: 'Clasificación de pilotos',
+      teams: 'Clasificación de constructores',
+      afterRound: 'Tras la ronda {n}',
+      empty: 'La clasificación aparecerá tras la primera carrera.',
+      wins: 'Victorias',
+    },
     races: {
       intro: 'Los {n} Grandes Premios de la temporada {season}, con la clasificación y la carrera de cada uno.',
       done: 'Disputada',
@@ -261,6 +353,52 @@ export const ui: Record<Lang, UIStrings> = {
       results: '{n} stories',
     },
     team: { officialDriver: 'Official driver', management: 'Management team', viewMore: 'View more', close: 'Close' },
+    driver: {
+      nationality: 'Nationality',
+      birth: 'Born',
+      birthValue: 'Day {day} of season {season}',
+      age: 'Age',
+      ageValue: '{n}',
+      birthplace: 'Place of birth',
+      debut: 'F1 debut',
+      seasonValue: 'Season {season}',
+      seasonsAtTeam: 'Seasons at Pegaso',
+      seasonTitle: 'Season {season}',
+      championship: 'Championship',
+      of: 'of {total}',
+      points: 'Points',
+      wins: 'Wins',
+      podiums: 'Podiums',
+      poles: 'Poles',
+      fastestLaps: 'Fastest laps',
+      best: 'Best finish',
+      starts: 'Grands Prix',
+      titles: 'Titles',
+      chartTitle: 'Cumulative points',
+      chartSummary: 'After round {n}: {a}, {pa} points; {b}, {pb} points.',
+      raceByRace: 'Race by race',
+      gp: 'Grand Prix',
+      notStarted: 'The season starts on {date}.',
+      careerTitle: 'F1 career',
+      careerSince: 'Figures since season {season}.',
+      careerUntil: 'Career figures up to season {season}, plus later results.',
+      teams: 'Teams',
+      present: 'present',
+      bio: 'Biography',
+      helmet: 'Helmet',
+      news: 'News',
+      teammate: 'Team-mate',
+      backToTeam: 'Back to the team',
+      standingsLink: 'View standings',
+    },
+    standings: {
+      calendar: 'Calendar',
+      drivers: "Drivers' standings",
+      teams: "Constructors' standings",
+      afterRound: 'After round {n}',
+      empty: 'Standings will appear after the first race.',
+      wins: 'Wins',
+    },
     races: {
       intro: 'All {n} Grands Prix of season {season}, with qualifying and race results for each one.',
       done: 'Completed',
@@ -376,6 +514,52 @@ export const ui: Record<Lang, UIStrings> = {
       results: '{n} notícies',
     },
     team: { officialDriver: 'Pilot oficial', management: 'Equip directiu', viewMore: 'Mostra més', close: 'Tanca' },
+    driver: {
+      nationality: 'Nacionalitat',
+      birth: 'Naixement',
+      birthValue: 'Dia {day} de la temporada {season}',
+      age: 'Edat',
+      ageValue: '{n} anys',
+      birthplace: 'Lloc de naixement',
+      debut: 'Debut a la F1',
+      seasonValue: 'Temporada {season}',
+      seasonsAtTeam: 'Temporades a Pegaso',
+      seasonTitle: 'Temporada {season}',
+      championship: 'Campionat',
+      of: 'de {total}',
+      points: 'Punts',
+      wins: 'Victòries',
+      podiums: 'Podis',
+      poles: 'Poles',
+      fastestLaps: 'Voltes ràpides',
+      best: 'Millor resultat',
+      starts: 'Grans Premis',
+      titles: 'Títols',
+      chartTitle: 'Punts acumulats',
+      chartSummary: 'Després de la ronda {n}: {a}, {pa} punts; {b}, {pb} punts.',
+      raceByRace: 'Gran Premi a Gran Premi',
+      gp: 'Gran Premi',
+      notStarted: 'La temporada comença el {date}.',
+      careerTitle: 'Trajectòria a la F1',
+      careerSince: 'Xifres des de la temporada {season}.',
+      careerUntil: 'Les seves xifres fins a la temporada {season}, més els resultats posteriors.',
+      teams: 'Equips',
+      present: 'actualitat',
+      bio: 'Biografia',
+      helmet: 'Casc',
+      news: 'Notícies',
+      teammate: "Company d'equip",
+      backToTeam: "Torna a l'equip",
+      standingsLink: 'Mostra la classificació',
+    },
+    standings: {
+      calendar: 'Calendari',
+      drivers: 'Classificació de pilots',
+      teams: 'Classificació de constructors',
+      afterRound: 'Després de la ronda {n}',
+      empty: 'La classificació apareixerà després de la primera cursa.',
+      wins: 'Victòries',
+    },
     races: {
       intro: 'Els {n} Grans Premis de la temporada {season}, amb la classificació i la cursa de cadascun.',
       done: 'Disputada',

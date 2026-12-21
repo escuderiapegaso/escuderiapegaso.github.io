@@ -1,0 +1,202 @@
+---
+/**
+ * Gráfico de puntos acumulados carrera a carrera (SVG, sin JavaScript).
+ * Cada serie es un piloto; la destacada va en granate y por delante.
+ */
+interface Series {
+  name: string;
+  /** Puntos acumulados tras cada carrera, en orden. */
+  values: number[];
+  highlight?: boolean;
+}
+
+interface Props {
+  series: Series[];
+  /** Etiqueta del eje horizontal para cada carrera (p. ej. el número de ronda). */
+  labels: string[];
+  /** Texto para lectores de pantalla con el resumen del gráfico. */
+  summary: string;
+}
+
+const { series, labels, summary } = Astro.props;
+
+const W = 720;
+const H = 300;
+const pad = { top: 18, right: 52, bottom: 34, left: 40 };
+const innerW = W - pad.left - pad.right;
+const innerH = H - pad.top - pad.bottom;
+
+// Escala vertical: un máximo «redondo» con unas 4–6 líneas de referencia
+const max = Math.max(1, ...series.flatMap((s) => s.values));
+const step = [5, 10, 20, 25, 50, 100, 200, 250, 500].find((s) => max / s <= 6) ?? 1000;
+const top = Math.ceil(max / step) * step;
+const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+
+// Eje horizontal: el origen (0 puntos) y una posición por carrera
+const n = labels.length;
+const x = (i: number) => pad.left + (innerW * i) / Math.max(1, n);
+const y = (v: number) => pad.top + innerH - (innerH * v) / top;
+
+const lines = [...series]
+  .sort((a, b) => Number(!!a.highlight) - Number(!!b.highlight)) // la destacada, encima
+  .map((s) => {
+    const pts = [0, ...s.values].map((v, i) => [x(i), y(v)] as const);
+    return {
+      ...s,
+      pts,
+      d: pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' '),
+      last: s.values.at(-1) ?? 0,
+    };
+  });
+
+// Separa las etiquetas finales si quedan casi a la misma altura
+const endLabels = lines
+  .map((l) => ({ ...l, ly: y(l.last) }))
+  .sort((a, b) => a.ly - b.ly);
+for (let i = 1; i < endLabels.length; i++) {
+  if (endLabels[i].ly - endLabels[i - 1].ly < 14) endLabels[i].ly = endLabels[i - 1].ly + 14;
+}
+
+const showEvery = n > 18 ? 2 : 1;
+---
+
+<figure class="chart">
+  <ul class="chart__legend" role="list">
+    {
+      series.map((s) => (
+        <li class:list={['chart__key', { 'is-hl': s.highlight }]}>
+          <span class="chart__swatch" aria-hidden="true" />
+          {s.name}
+        </li>
+      ))
+    }
+  </ul>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} class="chart__svg">
+    {
+      ticks.map((v) => (
+        <g class="chart__grid">
+          <line x1={pad.left} x2={W - pad.right} y1={y(v)} y2={y(v)} />
+          <text x={pad.left - 8} y={y(v)} dy="0.35em" text-anchor="end">
+            {v}
+          </text>
+        </g>
+      ))
+    }
+    {
+      labels.map((label, i) =>
+        (i + 1) % showEvery === 0 || i === n - 1 ? (
+          <text class="chart__x" x={x(i + 1)} y={H - pad.bottom + 20} text-anchor="middle">
+            {label}
+          </text>
+        ) : null
+      )
+    }
+    {
+      lines.map((l) => (
+        <g class:list={['chart__line', { 'is-hl': l.highlight }]}>
+          <path d={l.d} />
+          {l.pts.slice(1).map(([px, py]) => (
+            <circle cx={px} cy={py} r={l.highlight ? 3.6 : 2.8} />
+          ))}
+        </g>
+      ))
+    }
+    {
+      endLabels.map((l) => (
+        <text class:list={['chart__end', { 'is-hl': l.highlight }]} x={x(n) + 8} y={l.ly} dy="0.35em">
+          {l.last}
+        </text>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .chart {
+    margin: 0;
+  }
+
+  .chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .chart__key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-text-muted);
+  }
+
+  .chart__key.is-hl {
+    color: var(--c-text);
+  }
+
+  .chart__swatch {
+    width: 1.5rem;
+    height: 3px;
+    border-radius: 2px;
+    background: #9a9ca2;
+  }
+
+  .is-hl .chart__swatch {
+    background: var(--c-primary);
+  }
+
+  .chart__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--f-body);
+  }
+
+  .chart__grid line {
+    stroke: var(--c-line);
+    stroke-width: 1;
+  }
+
+  .chart__grid text,
+  .chart__x {
+    font-size: 11px;
+    fill: var(--c-text-muted);
+  }
+
+  .chart__line path {
+    fill: none;
+    stroke: #9a9ca2;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .chart__line circle {
+    fill: #fff;
+    stroke: #9a9ca2;
+    stroke-width: 2;
+  }
+
+  .chart__line.is-hl path {
+    stroke: var(--c-primary);
+    stroke-width: 3.5;
+  }
+
+  .chart__line.is-hl circle {
+    stroke: var(--c-primary);
+  }
+
+  .chart__end {
+    font-size: 13px;
+    font-weight: 700;
+    fill: #6b6d73;
+  }
+
+  .chart__end.is-hl {
+    fill: var(--c-primary);
+  }
+</style>

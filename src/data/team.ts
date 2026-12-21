@@ -2,6 +2,7 @@
  * Datos de la temporada en curso. Actualiza este archivo al empezar cada temporada.
  */
 import type { ImageMetadata } from 'astro';
+import { load } from 'js-yaml';
 import type { RouteKey } from '../i18n/routes';
 
 /**
@@ -43,10 +44,31 @@ export interface Person {
   portrait?: ImageMetadata;
 }
 
+/**
+ * Dorsal y país salen de la parrilla de la temporada en curso
+ * (`src/data/grids/<temporada>.yml`, editable en el panel), para que cada
+ * dato se cambie en un solo sitio.
+ */
+const gridFiles = import.meta.glob<string>('./grids/*.yml', { query: '?raw', import: 'default', eager: true });
+const currentGrid = (load(gridFiles[`./grids/${season.number}.yml`] ?? '') ?? {}) as {
+  drivers?: { id: string; country?: string | null; number?: number | null }[];
+};
+
+function fromGrid(id: string) {
+  const d = currentGrid.drivers?.find((x) => x.id === id);
+  return { country: d?.country ?? undefined, number: d?.number ?? undefined };
+}
+
 export const drivers: Person[] = [
-  { id: 'john-cannon', name: 'John Cannon', country: 'CA', number: 78, role: 'driver', page: 'team/john-cannon' },
-  { id: 'remco-raveel', name: 'Remco Raveel', country: 'BE', number: 17, role: 'driver', page: 'team/remco-raveel' },
-].map((d) => ({ ...d, role: d.role as Person['role'], page: d.page as RouteKey, portrait: findPortrait(d.id) }));
+  { id: 'john-cannon', name: 'John Cannon', page: 'team/john-cannon' },
+  { id: 'remco-raveel', name: 'Remco Raveel', page: 'team/remco-raveel' },
+].map((d) => ({
+  ...d,
+  ...fromGrid(d.id),
+  role: 'driver' as const,
+  page: d.page as RouteKey,
+  portrait: findPortrait(d.id),
+}));
 
 export const teamPrincipal: Person = {
   id: 'nicorz',

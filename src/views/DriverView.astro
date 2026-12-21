@@ -1,0 +1,932 @@
+---
+/**
+ * Ficha de un piloto del equipo.
+ *  - Dorsal, país y casco: de la parrilla de la temporada (panel → Parrillas).
+ *  - Datos personales, trayectoria, cifras anteriores y biografía:
+ *    src/content/drivers/<idioma>/<id>.md (panel → Equipo · Pilotos).
+ *  - Temporada, clasificación y cifras recientes: calculadas de los resultados.
+ */
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import CircleArrow from '../components/CircleArrow.astro';
+import Flag from '../components/Flag.astro';
+import Helmet from '../components/Helmet.astro';
+import NewsCard from '../components/NewsCard.astro';
+import PointsChart from '../components/PointsChart.astro';
+import type { Lang } from '../i18n/config';
+import { getPath } from '../i18n/routes';
+import { useTranslations, fill } from '../i18n/ui';
+import { drivers, season, type Person } from '../data/team';
+import { races } from '../data/calendar';
+import { racePath, countryName, OWN_TEAM } from '../data/races';
+import { getSeasonData, driverSeason, standings, careerStats, lastRound } from '../data/stats';
+import { getNews, formatDate } from '../data/news';
+
+interface Props {
+  lang: Lang;
+  person: Person;
+}
+
+const { lang, person } = Astro.props;
+const t = useTranslations(lang);
+const td = t.driver;
+
+// Ficha (con la del castellano como reserva si falta el idioma)
+const profileEntry = (await getEntry('drivers', `${lang}/${person.id}`)) ?? (await getEntry('drivers', `es/${person.id}`));
+const profile = profileEntry?.data;
+const Bio = profileEntry && profileEntry.body?.trim() ? (await render(profileEntry)).Content : undefined;
+
+// Temporada en curso
+const data = await getSeasonData();
+const gridDriver = data.grid.drivers.get(person.id);
+const gridTeam = gridDriver ? data.grid.teams.get(gridDriver.team) : undefined;
+const mine = driverSeason(data, person.id);
+const table = standings(data);
+const myStanding = table.drivers.find((s) => s.driver.id === person.id);
+const round = lastRound(data);
+
+// Compañero de equipo (para el gráfico y el enlace final)
+const mate = drivers.find((d) => d.id !== person.id && data.grid.drivers.get(d.id)?.team === OWN_TEAM);
+const mateSeason = mate ? driverSeason(data, mate.id) : undefined;
+
+// Toda la carrera
+const career = await careerStats(person.id, profile?.statsBefore);
+
+// Datos personales
+const country = person.country ?? gridDriver?.country;
+const firstSeason = profile?.career.length ? Math.min(...profile.career.map((c) => c.from)) : undefined;
+const pegasoStint = profile?.career.find((c) => /pegaso/i.test(c.team));
+const pegasoSeasons = pegasoStint ? (pegasoStint.to ?? season.number) - pegasoStint.from + 1 : undefined;
+const age = profile?.birthSeason ? season.number - profile.birthSeason : undefined;
+
+const facts = [
+  { label: td.nationality, value: country ? countryName(country, lang) : undefined, flag: country },
+  {
+    label: td.birth,
+    value:
+      profile?.birthSeason !== undefined
+        ? profile.birthDay !== undefined
+          ? fill(td.birthValue, { day: profile.birthDay, season: profile.birthSeason })
+          : fill(td.seasonValue, { season: profile.birthSeason })
+        : undefined,
+  },
+  { label: td.age, value: age !== undefined ? fill(td.ageValue, { n: age }) : undefined },
+  { label: td.birthplace, value: profile?.birthplace },
+  { label: td.debut, value: firstSeason !== undefined ? fill(td.seasonValue, { season: firstSeason }) : undefined },
+  { label: td.seasonsAtTeam, value: pegasoSeasons !== undefined ? String(pegasoSeasons) : undefined },
+].filter((f) => f.value);
+
+const pos = (n?: number) => (n ? `P${n}` : '—');
+const seasonCards = [
+  { label: td.championship, value: pos(myStanding?.pos), sub: fill(td.of, { total: table.drivers.length }) },
+  { label: td.points, value: String(mine.tally.points) },
+  { label: td.wins, value: String(mine.tally.wins) },
+  { label: td.podiums, value: String(mine.tally.podiums) },
+  { label: td.poles, value: String(mine.tally.poles) },
+  { label: td.best, value: pos(mine.tally.best) },
+];
+
+const careerCards = [
+  { label: td.starts, value: career.starts },
+  { label: td.wins, value: career.wins },
+  { label: td.podiums, value: career.podiums },
+  { label: td.poles, value: career.poles },
+  { label: td.fastestLaps, value: career.fastestLaps },
+  { label: td.points, value: career.points },
+  // Los títulos solo se conocen si se han escrito las cifras anteriores
+  { label: td.titles, value: career.manualUntil !== undefined ? career.titles : '—' },
+];
+const careerNote =
+  career.manualUntil !== undefined
+    ? fill(td.careerUntil, { season: career.manualUntil })
+    : fill(td.careerSince, { season: career.computedFrom ?? season.number });
+
+const chartSummary =
+  mate && mateSeason
+    ? fill(td.chartSummary, {
+        n: round,
+        a: person.name,
+        pa: mine.tally.points,
+        b: mate.name,
+        pb: mateSeason.tally.points,
+      })
+    : '';
+
+// Noticias: las marcadas con este piloto o que lo nombran en el título o la entradilla
+const surname = person.name.split(/\s+/).at(-1)!.toLowerCase();
+const related = (await getNews(lang))
+  .filter(
+    (e) =>
+      e.data.drivers.includes(person.id) ||
+      `${e.data.title} ${e.data.excerpt}`.toLowerCase().includes(surname)
+  )
+  .slice(0, 3);
+
+const [firstName, ...rest] = person.name.split(/\s+/);
+const portraitWidths = person.portrait
+  ? [480, 800, 1200].filter((w) => w < person.portrait!.width).concat(person.portrait.width)
+  : [];
+const standingsHref = `${getPath(lang, 'races')}#drivers`;
+---
+
+<!-- ---------- Cabecera ---------- -->
+<section class="d-hero">
+  <div class="container d-hero__inner">
+    <div class="d-hero__text">
+      <p class="d-hero__kicker">{t.team.officialDriver}</p>
+      <h1 class="d-hero__name display">
+        <span>{firstName}</span>
+        {rest.length > 0 && <span>{rest.join(' ')}</span>}
+      </h1>
+      <p class="d-hero__meta">
+        {country && <Flag code={country} />}
+        <span>{[country && countryName(country, lang), person.number !== undefined && `#${person.number}`].filter(Boolean).join(' · ')}</span>
+      </p>
+      {gridTeam && <p class="d-hero__team">{gridTeam.name}</p>}
+    </div>
+    <div class="d-hero__media" aria-hidden="true">
+      {person.number !== undefined && <span class="d-hero__num display">{person.number}</span>}
+      {
+        person.portrait && (
+          <Image src={person.portrait} alt="" widths={portraitWidths} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" class="d-hero__portrait" />
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Datos personales ---------- -->
+{
+  facts.length > 0 && (
+    <section class="d-facts">
+      <div class="container">
+        <dl class="facts">
+          {facts.map((f) => (
+            <div class="fact">
+              <dt>{f.label}</dt>
+              <dd>
+                {f.flag && <Flag code={f.flag} />}
+                {f.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+<!-- ---------- Temporada ---------- -->
+<section class="d-season" aria-labelledby="season-title">
+  <div class="container">
+    <h2 id="season-title" class="section-title">{fill(td.seasonTitle, { season: season.number })}</h2>
+    {
+      data.raced.length === 0 ? (
+        <p class="d-empty">{fill(td.notStarted, { date: formatDate(new Date(`${races[0].start}T12:00:00Z`), lang) })}</p>
+      ) : (
+        <>
+          <ul class="cards" role="list">
+            {seasonCards.map((c, i) => (
+              <li class:list={['card', { 'card--main': i === 0 }]}>
+                <span class="card__label">{c.label}</span>
+                <span class="card__value display">{c.value}</span>
+                {c.sub && <span class="card__sub">{c.sub}</span>}
+                {i === 0 && (
+                  <a class="card__link" href={standingsHref}>
+                    {td.standingsLink} →
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {mate && mateSeason && (
+            <div class="panel">
+              <h3 class="panel__title">{td.chartTitle}</h3>
+              <PointsChart
+                labels={mine.races.map((r) => `R${r.race.round}`)}
+                summary={chartSummary}
+                series={[
+                  { name: person.name, values: mine.races.map((r) => r.total), highlight: true },
+                  { name: mate.name, values: mateSeason.races.map((r) => r.total) },
+                ]}
+              />
+            </div>
+          )}
+
+          <div class="panel">
+            <h3 class="panel__title">{td.raceByRace}</h3>
+            <div class="table-wrap">
+              <table class="rbr">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-num">{fill(t.calendar.round, { n: '' }).trim()}</th>
+                    <th scope="col">{td.gp}</th>
+                    <th scope="col" class="col-c">{t.races.qualifying}</th>
+                    <th scope="col" class="col-c">{t.races.race}</th>
+                    <th scope="col" class="col-num">{td.points}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mine.races.map((r) => (
+                    <tr class:list={{ 'is-win': r.result?.pos === 1, 'is-podium': !!r.result?.pos && r.result.pos <= 3 }}>
+                      <td class="col-num muted">{r.race.round}</td>
+                      <th scope="row">
+                        <a href={racePath(lang, r.race)} class="gp">
+                          <Flag code={r.race.country} />
+                          <span>{r.race.name[lang]}</span>
+                        </a>
+                      </th>
+                      <td class="col-c">{pos(r.quali?.pos)}</td>
+                      <td class="col-c">
+                        {r.result?.dnf ? <span class="dnf">{t.races.dnf}</span> : <span class="res">{pos(r.result?.pos)}</span>}
+                      </td>
+                      <td class="col-num strong">{r.points || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<!-- ---------- Trayectoria ---------- -->
+<section class="d-career" aria-labelledby="career-title">
+  <div class="container">
+    <h2 id="career-title" class="section-title">{td.careerTitle}</h2>
+    <ul class="big" role="list">
+      {
+        careerCards.map((c) => (
+          <li>
+            <span class="big__value display">{c.value}</span>
+            <span class="big__label">{c.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="d-career__note">{careerNote}</p>
+
+    {
+      profile && profile.career.length > 0 && (
+        <div class="stints">
+          <h3 class="stints__title">{td.teams}</h3>
+          <ol class="stints__list" role="list">
+            {[...profile.career].reverse().map((c) => (
+              <li class:list={['stint', { 'is-own': /pegaso/i.test(c.team) }]}>
+                <span class="stint__years">
+                  T{c.from} – {c.to !== undefined ? `T${c.to}` : td.present}
+                </span>
+                <span class="stint__team">{c.team}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<!-- ---------- Biografía y casco ---------- -->
+{
+  (Bio || gridDriver) && (
+    <section class="d-bio">
+      <div class:list={['container', 'd-bio__inner', { 'no-bio': !Bio }]}>
+        {Bio && (
+          <div class="d-bio__text">
+            <h2 class="section-title">{td.bio}</h2>
+            <div class="prose">
+              <Bio />
+            </div>
+          </div>
+        )}
+        {gridDriver && gridTeam && (
+          <figure class="d-helmet">
+            <div class="d-helmet__box">
+              <Helmet driver={gridDriver} team={gridTeam} size={260} />
+            </div>
+            <figcaption>{td.helmet}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<!-- ---------- Noticias ---------- -->
+{
+  related.length > 0 && (
+    <section class="d-news" aria-labelledby="news-title">
+      <div class="container">
+        <div class="d-news__head">
+          <h2 id="news-title" class="section-title">{td.news}</h2>
+          <a class="discover" href={getPath(lang, 'news')}>
+            {t.article.viewAll}
+            <CircleArrow />
+          </a>
+        </div>
+        <ul class="d-news__grid" role="list">
+          {related.map((e) => (
+            <li>
+              <NewsCard lang={lang} entry={e} excerpt={false} tone="dark" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<!-- ---------- Navegación ---------- -->
+<nav class="d-nav" aria-label={t.pages.team}>
+  <div class="container d-nav__inner">
+    <a class="d-nav__link" href={getPath(lang, 'team')}>
+      <CircleArrow dir="left" />
+      <span>{td.backToTeam}</span>
+    </a>
+    {
+      mate && (
+        <a class="d-nav__link d-nav__link--next" href={getPath(lang, mate.page)}>
+          <span>
+            <span class="d-nav__label">{td.teammate}</span>
+            <span class="d-nav__name">{mate.name}</span>
+          </span>
+          <CircleArrow />
+        </a>
+      )
+    }
+  </div>
+</nav>
+
+<style>
+  /* ---------- Cabecera ---------- */
+  .d-hero {
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(90% 90% at 70% 35%, #5c0a26 0%, #33040f 55%, #170207 100%);
+  }
+
+  .d-hero__inner {
+    display: grid;
+  }
+
+  .d-hero__media {
+    position: relative;
+    order: -1;
+    height: clamp(320px, 80vw, 440px);
+  }
+
+  .d-hero__num {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    font-size: clamp(11rem, 48vw, 24rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.14);
+    transform: translate(-50%, -50%);
+    user-select: none;
+  }
+
+  .d-hero__media :global(.d-hero__portrait) {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: auto;
+    max-width: 100%;
+    height: 96%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+
+  .d-hero__text {
+    display: grid;
+    gap: 0.6rem;
+    align-content: center;
+    padding-block: 2rem 2.5rem;
+  }
+
+  .d-hero__kicker {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .d-hero__name {
+    display: grid;
+    font-size: clamp(2.25rem, 1.2rem + 4.5vw, 4.75rem);
+    line-height: 1.02;
+  }
+
+  .d-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .d-hero__team {
+    font-size: 0.9375rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  @media (min-width: 900px) {
+    .d-hero__inner {
+      grid-template-columns: 1fr 1.1fr;
+      min-height: clamp(480px, 68vh, 720px);
+    }
+
+    .d-hero__media {
+      order: 0;
+      height: auto;
+      min-height: 100%;
+    }
+
+    .d-hero__num {
+      font-size: clamp(14rem, 26vw, 26rem);
+    }
+
+    .d-hero__text {
+      padding-block: 3rem;
+    }
+  }
+
+  /* ---------- Datos personales ---------- */
+  .d-facts {
+    padding-block: clamp(2rem, 4vw, 3rem) 0;
+  }
+
+  /* Las líneas se dibujan en cada casilla, así una fila incompleta no deja
+     un hueco gris al final. */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--c-line);
+  }
+
+  .fact {
+    padding: 1.1rem 1.25rem;
+    box-shadow:
+      1px 0 0 var(--c-line),
+      0 1px 0 var(--c-line);
+  }
+
+  .fact dt,
+  .card__label,
+  .panel__title,
+  .stints__title {
+    margin-bottom: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+
+  .fact dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 720px) {
+    .facts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .facts {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  /* ---------- Temporada ---------- */
+  .d-season {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .d-season .section-title {
+    margin-bottom: 1.5rem;
+  }
+
+  .d-empty {
+    color: var(--c-text-muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    padding: 1.1rem 1.25rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+  }
+
+  .card--main {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: #fff;
+  }
+
+  .card--main .card__label,
+  .card--main .card__sub {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .card__value {
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    line-height: 1.1;
+  }
+
+  .card__sub {
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+
+  .card__link {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--c-primary-light);
+    text-decoration: none;
+  }
+
+  .card__link:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 720px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .cards {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  .panel {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--c-line);
+  }
+
+  .panel__title {
+    margin-bottom: 1rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .rbr {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rbr th,
+  .rbr td {
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .rbr thead th {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+
+  .rbr tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .rbr .col-num {
+    width: 4.5rem;
+    text-align: right;
+  }
+
+  .rbr .col-c {
+    width: 8rem;
+    text-align: center;
+  }
+
+  .rbr .muted {
+    color: var(--c-text-muted);
+  }
+
+  .rbr .strong {
+    font-weight: 700;
+  }
+
+  .gp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .gp:hover {
+    color: var(--c-primary);
+  }
+
+  .res {
+    font-weight: 600;
+  }
+
+  .is-podium .res {
+    color: var(--c-primary);
+  }
+
+  .is-win .res {
+    padding: 0.1rem 0.5rem;
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .dnf {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--c-text-muted);
+  }
+
+  @media (max-width: 719.98px) {
+    .rbr th,
+    .rbr td {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .rbr .col-c {
+      width: auto;
+    }
+  }
+
+  /* ---------- Trayectoria ---------- */
+  .d-career {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    background: var(--c-ink);
+    color: #fff;
+  }
+
+  .big {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem 1rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .big li {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--c-primary);
+  }
+
+  .big__value {
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+    line-height: 1;
+  }
+
+  .big__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .d-career__note {
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  @media (min-width: 720px) {
+    .big {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .big {
+      grid-template-columns: repeat(7, 1fr);
+    }
+  }
+
+  .stints {
+    margin-top: 2.5rem;
+  }
+
+  .stints__title {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .stints__list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+    padding: 0.85rem 1.1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 3px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .stint.is-own {
+    border-left-color: var(--c-primary-light);
+  }
+
+  .stint__years {
+    min-width: 9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .stint__team {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Biografía y casco ---------- */
+  .d-bio {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .d-bio__inner {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .d-bio .section-title {
+    margin-bottom: 1.25rem;
+  }
+
+  .prose {
+    max-width: 68ch;
+    line-height: 1.7;
+  }
+
+  .prose :global(p + p) {
+    margin-top: 1.1em;
+  }
+
+  .d-helmet {
+    margin: 0;
+  }
+
+  .d-helmet__box {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 2rem;
+    background: radial-gradient(80% 80% at 50% 40%, #5c0a26 0%, #33040f 60%, #170207 100%);
+    --helmet-size: min(260px, 70%);
+  }
+
+  .d-helmet__box :global(.helmet) {
+    width: var(--helmet-size);
+    height: auto;
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45));
+  }
+
+  .d-helmet figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+
+  @media (min-width: 900px) {
+    .d-bio__inner {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: start;
+    }
+
+    .d-bio__inner.no-bio {
+      grid-template-columns: 340px;
+    }
+
+    .d-helmet {
+      position: sticky;
+      top: calc(var(--utility-h) + var(--header-h) + 2rem);
+    }
+  }
+
+  /* ---------- Noticias ---------- */
+  .d-news {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    background: var(--c-ink);
+    color: #fff;
+  }
+
+  .d-news__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .d-news__grid {
+    display: grid;
+    gap: 1.25rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 720px) {
+    .d-news__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ---------- Navegación ---------- */
+  .d-nav {
+    background: #000;
+    color: #fff;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .d-nav__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.75rem;
+  }
+
+  .d-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .d-nav__link--next {
+    text-align: right;
+  }
+
+  .d-nav__label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .d-nav__name {
+    display: block;
+  }
+</style>

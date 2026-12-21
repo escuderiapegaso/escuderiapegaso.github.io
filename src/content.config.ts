@@ -38,6 +38,11 @@ const news = defineCollection({
       imageAlt: z.string(),
       /** Encuadre de la imagen (CSS object-position), p. ej. «50% 50%» (centro). */
       imagePosition: optionalText,
+      /** Pilotos de los que trata (id de la parrilla). Salen en su ficha, en «Noticias». */
+      drivers: z
+        .array(z.string())
+        .nullish()
+        .transform((v) => (v ?? []).filter(Boolean)),
       /** Borrador: no se publica. */
       draft: z.boolean().nullish().transform((v) => v ?? false),
     }),
@@ -170,4 +175,44 @@ const staff = defineCollection({
     }),
 });
 
-export const collections = { news, circuits, grids, results, staff };
+/**
+ * Ficha de cada piloto del equipo: src/content/drivers/<idioma>/<id>.md
+ * (se edita en /admin/ → «Equipo · Pilotos»). El nombre del archivo es el id
+ * de la parrilla (john-cannon). Dorsal, país y casco salen de la parrilla;
+ * aquí van los datos personales, la trayectoria y la biografía (el texto).
+ */
+const stat = optionalNumber;
+
+const drivers = defineCollection({
+  loader: glob({ pattern: '*/*.md', base: './src/content/drivers' }),
+  schema: z.object({
+    /** Fecha de nacimiento en MRC: día y temporada. */
+    birthDay: optionalNumber,
+    birthSeason: optionalNumber,
+    birthplace: optionalText,
+    /** Equipos en F1, del primero al último. `to` vacío = sigue en él. */
+    career: z
+      .array(z.object({ team: z.string(), from: z.number(), to: optionalNumber }))
+      .nullish()
+      .transform((v) => v ?? []),
+    /**
+     * Cifras de F1 hasta el final de una temporada (`season`). La web suma
+     * solas las de las temporadas siguientes a partir de los resultados.
+     */
+    statsBefore: z
+      .object({
+        season: optionalNumber,
+        starts: stat,
+        wins: stat,
+        podiums: stat,
+        poles: stat,
+        fastestLaps: stat,
+        points: stat,
+        titles: stat,
+      })
+      .nullish()
+      .transform((v) => v ?? undefined),
+  }),
+});
+
+export const collections = { news, circuits, grids, results, staff, drivers };
