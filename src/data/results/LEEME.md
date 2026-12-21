@@ -1,7 +1,8 @@
 # Resultados
 
 **Lo más rápido es pegarlos con el importador: https://escuderiapegaso.github.io/admin/importar/**
-(copias la tabla «Resultats» de MRC, la pegas, revisas y guardas).
+(copias la tabla «Resultats» de MRC, la pegas, revisas y guardas). Sirve para clasificación y carrera;
+en carrera calcula las vueltas de doblados y abandonos a partir de las vueltas totales del circuito.
 
 También se pueden editar a mano desde el panel: https://escuderiapegaso.github.io/admin/ → «Resultados · T68».
 

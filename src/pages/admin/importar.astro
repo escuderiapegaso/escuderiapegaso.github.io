@@ -93,7 +93,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             Sesión
             <select id="session">
               <option value="qualifying">Clasificación</option>
-              <option value="race" disabled>Carrera (pronto)</option>
+              <option value="race">Carrera</option>
             </select>
           </label>
         </div>
@@ -105,6 +105,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           En MRC, selecciona la tabla «Resultats» entera, desde el título hasta el último piloto, cópiala con
           Ctrl+C y pégala aquí con Ctrl+V.
         </p>
+        <p class="help">Si eliges mal la sesión, no pasa nada: la página la cambia sola si el texto es de una carrera o de una clasificación.</p>
         <textarea id="input" rows="9" spellcheck="false" placeholder={'Resultats\n1\nEslovènia M. Prevodnik\n01:23.052\n2\n…'}></textarea>
         <div class="actions">
           <button type="button" class="btn btn--primary" id="read">Leer resultados</button>
@@ -116,16 +117,21 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         <h2>3. Revisa</h2>
         <p class="summary" id="summary"></p>
         <ul class="warnings" id="warnings"></ul>
+        <div class="row race-opts" id="race-opts" hidden>
+          <label>
+            Vueltas de la carrera
+            <input type="number" id="laps" min="1" step="1" inputmode="numeric" />
+            <span class="field-help" id="laps-help"></span>
+          </label>
+          <label>
+            Vuelta rápida (opcional)
+            <select id="fastest"></select>
+            <span class="field-help">MRC no la incluye en la tabla.</span>
+          </label>
+        </div>
         <div class="table-wrap">
           <table class="tbl">
-            <thead>
-              <tr>
-                <th scope="col">Pos.</th>
-                <th scope="col">En MRC</th>
-                <th scope="col">Piloto de la parrilla</th>
-                <th scope="col">Tiempo</th>
-              </tr>
-            </thead>
+            <thead id="head"></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
@@ -151,7 +157,17 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
     <script>
       import { load, dump } from 'js-yaml';
-      import { parseQualifying, matchDriver, slugify, countryCode } from '../../lib/mrc-import.js';
+      import {
+        parseQualifying,
+        parseRace,
+        looksLikeRace,
+        matchDriver,
+        slugify,
+        countryCode,
+      } from '../../lib/mrc-import.js';
+
+      type Session = 'qualifying' | 'race';
+      const SESSION_LABEL: Record<Session, string> = { qualifying: 'clasificación', race: 'carrera' };
 
       interface Driver {
         id: string;
@@ -179,6 +195,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         country: string;
         name: string;
         time?: string;
+        /** Carrera: terminó, doblado o abandono. En clasificación siempre «finished». */
+        status: 'finished' | 'lapped' | 'dnf';
+        /** Carrera: vueltas perdidas respecto al ganador (MRC: «+1 laps»). */
+        lapsDown?: number;
         auto: boolean;
         ambiguous: string[];
         choice: string;
@@ -214,15 +234,50 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       const remember = el<HTMLInputElement>('remember');
       const saveBtn = el<HTMLButtonElement>('save');
       const saveStatus = el('save-status');
+      const thead = el('head');
+      const raceOpts = el('race-opts');
+      const lapsInput = el<HTMLInputElement>('laps');
+      const lapsHelp = el('laps-help');
+      const fastestSel = el<HTMLSelectElement>('fastest');
 
       let grid: { teams: Team[]; drivers: Driver[] } = { teams: [], drivers: [] };
       let rows: Row[] = [];
+      let session: Session = 'qualifying';
+      let baseWarnings: string[] = [];
       let existingCount = 0;
+      /** Vueltas que ya tenía la ficha del circuito (si las tenía). */
+      let circuitLaps: number | undefined;
 
       /* ---------- Utilidades ---------- */
 
       const gridPath = () => `src/data/grids/${DATA.season}.yml`;
       const resultsPath = (r: Race) => `src/data/results/${DATA.season}/${r.circuit}.yml`;
+      const circuitPath = (r: Race) => `src/data/circuits/${r.circuit}.yml`;
+
+      /** Vueltas de la carrera escritas en el paso 3 (o undefined si no son válidas). */
+      function totalLaps(): number | undefined {
+        const n = Number(lapsInput.value);
+        return Number.isInteger(n) && n > 0 ? n : undefined;
+      }
+
+      /** Vueltas completadas por un piloto en carrera. */
+      function lapsFor(row: Row): number | undefined {
+        const total = totalLaps();
+        if (total === undefined) return undefined;
+        if (row.status === 'finished') return total;
+        if (row.lapsDown === undefined) return undefined;
+        return Math.max(0, total - row.lapsDown);
+      }
+
+      /** Lo que se ve en la columna de tiempo de la revisión. */
+      function resultText(row: Row): string {
+        if (row.status === 'dnf') return 'DNF';
+        if (row.status === 'lapped') {
+          const n = row.lapsDown;
+          return n === undefined ? 'Doblado' : `+${n} vuelta${n === 1 ? '' : 's'}`;
+        }
+        return row.time ?? 'sin tiempo';
+      }
       const currentRace = () => DATA.races.find((r) => r.circuit === gpSel.value)!;
       const teamName = (id: string) => grid.teams.find((t) => t.id === id)?.name ?? id;
       const driverName = (id: string) => grid.drivers.find((d) => d.id === id)?.name ?? id;
@@ -327,7 +382,17 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
       async function read() {
         saveStatus.textContent = '';
-        const parsed = parseQualifying(input.value);
+        const notes: string[] = [];
+
+        // Si el texto es de la otra sesión, se cambia sola
+        const isRace = looksLikeRace(input.value);
+        if (input.value.trim() && isRace !== (sessionSel.value === 'race')) {
+          sessionSel.value = isRace ? 'race' : 'qualifying';
+          notes.push(`He cambiado la sesión a «${isRace ? 'Carrera' : 'Clasificación'}»: el texto parece de ${isRace ? 'una carrera' : 'una clasificación'}.`);
+        }
+        session = sessionSel.value as Session;
+
+        const parsed = session === 'race' ? parseRace(input.value) : parseQualifying(input.value);
         if (!parsed.rows.length) {
           review.hidden = true;
           saveCard.hidden = true;
@@ -339,6 +404,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         setStatus(readStatus, 'Leyendo la parrilla en GitHub…');
         try {
           grid = (await loadGrid()).raw;
+          if (session === 'race') {
+            // Vueltas de la carrera: las de la ficha del circuito, si las tiene
+            const file = await ghGet(circuitPath(currentRace()));
+            const laps = Number((file ? ((load(file.text) ?? {}) as any) : {}).laps);
+            circuitLaps = Number.isInteger(laps) && laps > 0 ? laps : undefined;
+            lapsInput.value = circuitLaps ? String(circuitLaps) : '';
+            lapsHelp.textContent = circuitLaps
+              ? 'Las de la ficha del circuito.'
+              : 'La ficha del circuito no las tiene: escríbelas y se guardarán también allí.';
+          }
         } catch (e) {
           setStatus(readStatus, (e as Error).message, 'error');
           readBtn.disabled = false;
@@ -355,6 +430,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             country: p.country,
             name: p.name,
             time: p.time,
+            status: p.status ?? 'finished',
+            lapsDown: p.lapsDown,
             auto: !!m.driver,
             ambiguous: (m.ambiguous ?? []).map((d: Driver) => d.id),
             choice: m.driver?.id ?? '',
@@ -362,8 +439,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           };
         });
 
-        warningsList.replaceChildren(...parsed.warnings.map((w) => make('li', {}, w)));
+        baseWarnings = [...notes, ...parsed.warnings];
+        raceOpts.hidden = session !== 'race';
+        renderHead();
         renderRows();
+        renderFastest('');
         review.hidden = false;
         saveCard.hidden = false;
         describeToken();
@@ -374,15 +454,19 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
       async function checkExisting() {
         const race = currentRace();
+        const label = SESSION_LABEL[session];
         existingCount = 0;
-        existing.textContent = `Comprobando si ${race.name} ya tiene resultados…`;
+        existing.textContent = `Comprobando si el ${race.name} ya tiene resultados…`;
         try {
           const file = await ghGet(resultsPath(race));
           const data = file ? ((load(file.text) ?? {}) as any) : {};
-          existingCount = Array.isArray(data?.qualifying?.results) ? data.qualifying.results.length : 0;
+          const list = data?.[session]?.results;
+          existingCount = Array.isArray(list) ? list.length : 0;
           existing.textContent = existingCount
-            ? `⚠ ${race.name} ya tiene ${existingCount} resultados de clasificación. Al guardar se sustituirán.`
-            : `Se guardará como la clasificación de ${race.name} (ronda ${race.round}).`;
+            ? `⚠ El ${race.name} ya tiene ${existingCount} resultados de ${label}. Al guardar se sustituirán.`
+            : `Se guardará como ${label} del ${race.name} (ronda ${race.round}).`;
+          // Si ya había vuelta rápida guardada, se conserva salvo que la cambies
+          if (session === 'race' && data?.race?.fastestLap && !fastestSel.value) renderFastest(String(data.race.fastestLap));
         } catch (e) {
           existing.textContent = (e as Error).message;
         }
@@ -406,6 +490,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           row.choice = sel.value;
           row.auto = false;
           renderRows();
+          renderFastest();
           validate();
         });
         return sel;
@@ -433,6 +518,25 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         );
       }
 
+      const columns = () =>
+        session === 'race' ? ['Pos.', 'En MRC', 'Piloto de la parrilla', 'Vueltas', 'Resultado'] : ['Pos.', 'En MRC', 'Piloto de la parrilla', 'Tiempo'];
+
+      function renderHead() {
+        const cls = (c: string) => (c === 'Pos.' ? 'pos' : c === 'Vueltas' ? 'laps' : c === 'Tiempo' || c === 'Resultado' ? 'time' : '');
+        thead.replaceChildren(make('tr', {}, ...columns().map((c) => make('th', { scope: 'col', className: cls(c) }, c))));
+      }
+
+      /** Desplegable de vuelta rápida: los pilotos de esta carrera, en orden de llegada. */
+      function renderFastest(value = fastestSel.value) {
+        const ids = rows.map((r) => r.choice).filter((id) => id && id !== NEW);
+        if (value && !ids.includes(value) && grid.drivers.some((d) => d.id === value)) ids.push(value);
+        fastestSel.replaceChildren(
+          make('option', { value: '' }, '— Sin vuelta rápida —'),
+          ...ids.map((id) => make('option', { value: id }, driverName(id)))
+        );
+        fastestSel.value = ids.includes(value) ? value : '';
+      }
+
       function renderRows() {
         tbody.replaceChildren(
           ...rows.flatMap((row) => {
@@ -448,16 +552,17 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             if (row.ambiguous.length && !row.choice) {
               pickCell.append(make('span', { className: 'note' }, `Varios posibles: ${row.ambiguous.map(driverName).join(' / ')}`));
             }
-            const tr = make(
-              'tr',
-              { className: `is-${state}` },
-              make('td', { className: 'pos' }, String(row.pos)),
-              mrcCell,
-              pickCell,
-              make('td', { className: 'time' }, row.time ?? 'sin tiempo')
-            );
+            const cells = [make('td', { className: 'pos' }, String(row.pos)), mrcCell, pickCell];
+            if (session === 'race') cells.push(make('td', { className: 'laps' }, String(lapsFor(row) ?? '—')));
+            cells.push(make('td', { className: `time time--${row.status}` }, resultText(row)));
+            const tr = make('tr', { className: `is-${state}` }, ...cells);
             if (row.choice !== NEW) return [tr];
-            const formRow = make('tr', { className: 'is-new nd-row' }, make('td'), make('td', { colSpan: 3 }, newDriverForm(row)));
+            const formRow = make(
+              'tr',
+              { className: 'is-new nd-row' },
+              make('td'),
+              make('td', { colSpan: columns().length - 1 }, newDriverForm(row))
+            );
             return [tr, formRow];
           })
         );
@@ -465,6 +570,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
       function validate() {
         const problems: string[] = [];
+        if (session === 'race' && totalLaps() === undefined) problems.push('Escribe cuántas vueltas tiene la carrera (arriba de la tabla).');
         const seen = new Map<string, number>();
         for (const r of rows) {
           if (!r.choice) problems.push(`Posición ${r.pos}: falta elegir el piloto.`);
@@ -477,8 +583,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         }
         const auto = rows.filter((r) => r.auto && r.choice).length;
         summary.textContent = `${rows.length} pilotos leídos · ${auto} reconocidos solos · ${rows.length - auto} revisados o por revisar.`;
-        const parsedWarnings = [...warningsList.querySelectorAll('li:not(.problem)')];
-        warningsList.replaceChildren(...parsedWarnings, ...problems.map((p) => make('li', { className: 'problem' }, p)));
+        warningsList.replaceChildren(
+          ...baseWarnings.map((w) => make('li', {}, w)),
+          ...problems.map((p) => make('li', { className: 'problem' }, p))
+        );
         saveBtn.disabled = problems.length > 0;
       }
 
@@ -491,7 +599,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           tokenInput.focus();
           return;
         }
-        if (existingCount && !confirm(`${race.name} ya tiene ${existingCount} resultados de clasificación. ¿Sustituirlos?`)) return;
+        const label = SESSION_LABEL[session];
+        if (existingCount && !confirm(`El ${race.name} ya tiene ${existingCount} resultados de ${label}. ¿Sustituirlos?`)) return;
 
         if (remember.checked && tokenInput.value.trim()) localStorage.setItem(TOKEN_KEY, tokenInput.value.trim());
         if (!remember.checked) localStorage.removeItem(TOKEN_KEY);
@@ -531,13 +640,40 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             await ghPut(gridPath(), dump(g.raw, YAML_OPTS), g.sha, `Importador: parrilla T${DATA.season} (${changes} cambio${changes > 1 ? 's' : ''})`);
           }
 
-          // 2. Resultados: solo se sustituye esta sesión; el resto del archivo se conserva
+          // 2. Ficha del circuito: las vueltas, si aún no las tenía
+          const laps = totalLaps();
+          let savedLaps = false;
+          if (session === 'race' && laps && !circuitLaps) {
+            const c = await ghGet(circuitPath(race));
+            const cd = (c ? load(c.text) : null) ?? {};
+            if (!cd.laps) {
+              setStatus(saveStatus, 'Guardando las vueltas en la ficha del circuito…');
+              cd.laps = laps;
+              await ghPut(circuitPath(race), dump(cd, YAML_OPTS), c?.sha, `Importador: vueltas de ${race.name}`);
+              savedLaps = true;
+            }
+            circuitLaps = laps;
+          }
+
+          // 3. Resultados: solo se sustituye esta sesión; el resto del archivo (clima, la otra sesión) se conserva
           setStatus(saveStatus, 'Guardando los resultados…');
           const file = await ghGet(resultsPath(race));
           const data = (file ? load(file.text) : null) ?? { name: race.name, round: race.round };
-          if (!data.qualifying || typeof data.qualifying !== 'object') data.qualifying = { weather: null };
-          data.qualifying.results = rows.map((r, i) => (r.time ? { driver: finalIds[i], time: r.time } : { driver: finalIds[i] }));
-          await ghPut(resultsPath(race), dump(data, YAML_OPTS), file?.sha, `Importa clasificación: ${race.name} (T${DATA.season})`);
+          if (!data[session] || typeof data[session] !== 'object') data[session] = { weather: null };
+          if (session === 'race') {
+            data.race.fastestLap = fastestSel.value || null;
+            data.race.results = rows.map((r, i) => {
+              const entry: Record<string, unknown> = { driver: finalIds[i] };
+              const done = lapsFor(r);
+              if (done !== undefined) entry.laps = done;
+              if (r.status === 'finished' && r.time) entry.time = r.time;
+              if (r.status === 'dnf') entry.dnf = true;
+              return entry;
+            });
+          } else {
+            data.qualifying.results = rows.map((r, i) => (r.time ? { driver: finalIds[i], time: r.time } : { driver: finalIds[i] }));
+          }
+          await ghPut(resultsPath(race), dump(data, YAML_OPTS), file?.sha, `Importa ${label}: ${race.name} (T${DATA.season})`);
 
           existingCount = rows.length;
           rows.forEach((r, i) => {
@@ -546,7 +682,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           });
           saveStatus.dataset.kind = 'ok';
           saveStatus.replaceChildren(
-            'Guardado. La web se actualizará en 1–2 minutos. ',
+            `Guardada la ${label}${savedLaps ? ' (y las vueltas en la ficha del circuito)' : ''}. La web se actualizará en 1–2 minutos. `,
             make('a', { href: race.href, target: '_blank' }, 'Ver la ficha del GP'),
             ' · ',
             make('a', { href: `https://github.com/${DATA.repo}/actions`, target: '_blank' }, 'Ver el progreso en GitHub')
@@ -569,11 +705,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       readBtn.addEventListener('click', read);
       saveBtn.addEventListener('click', save);
       tokenInput.addEventListener('input', describeToken);
+      // Al cambiar de GP o de sesión con resultados ya leídos, se vuelven a leer
       gpSel.addEventListener('change', () => {
-        if (!saveCard.hidden) checkExisting();
+        if (!review.hidden) read();
       });
       sessionSel.addEventListener('change', () => {
-        if (!saveCard.hidden) checkExisting();
+        if (!review.hidden) read();
+      });
+      lapsInput.addEventListener('input', () => {
+        renderRows();
+        validate();
       });
       describeToken();
     </script>
@@ -809,6 +950,49 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
       .tbl :global(.nd input[type='number']) {
         width: 5rem;
+      }
+
+      .race-opts {
+        margin: 0.5rem 0 1.25rem;
+        padding: 1rem;
+        background: var(--c-surface);
+        border: 1px solid var(--c-line);
+      }
+
+      .race-opts[hidden] {
+        display: none;
+      }
+
+      .race-opts input {
+        width: 7rem;
+      }
+
+      .field-help {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: var(--c-text-muted);
+      }
+
+      .tbl :global(.laps) {
+        width: 5.5rem;
+        padding-inline: 1rem;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tbl :global(th.time),
+      .tbl :global(td.time) {
+        padding-left: 1rem;
+      }
+
+      .tbl :global(.time--lapped) {
+        color: var(--c-text-muted);
+      }
+
+      .tbl :global(.time--dnf) {
+        font-weight: 700;
+        color: #b3261e;
       }
 
       .existing {
