@@ -65,5 +65,79 @@ qualifying:
       time: '1:11.014'
 race:
   weather: null
-  fastestLap: null
-  results: []
+  fastestLap: mitja-prevodnik
+  results:
+    - driver: jose-reckziegel
+      laps: 71
+      time: '1:23:00.487'
+    - driver: philippe-saintgermain-iii
+      laps: 71
+      time: '1:23:04.949'
+    - driver: robert-kubica-iv
+      laps: 71
+      time: '1:23:08.499'
+    - driver: mitja-prevodnik
+      laps: 71
+      time: '1:23:15.289'
+    - driver: andrej-vidmar
+      laps: 71
+      time: '1:23:17.231'
+    - driver: remco-raveel
+      laps: 71
+      time: '1:23:19.449'
+    - driver: john-cannon
+      laps: 71
+      time: '1:23:20.353'
+    - driver: juan-barnard
+      laps: 71
+      time: '1:23:21.438'
+    - driver: katarzyna-piorecka
+      laps: 71
+      time: '1:23:23.396'
+    - driver: madalynn-clara
+      laps: 71
+      time: '1:23:35.043'
+    - driver: fabricio-ze-cruz
+      laps: 71
+      time: '1:23:38.434'
+    - driver: nacer-gonza
+      laps: 71
+      time: '1:23:45.758'
+    - driver: antonio-mateus
+      laps: 71
+      time: '1:23:49.947'
+    - driver: loki-asen
+      laps: 71
+      time: '1:24:05.029'
+    - driver: james-berg
+      laps: 70
+    - driver: ryszard-ochodzki
+      laps: 70
+    - driver: miguel-llorens
+      laps: 70
+    - driver: brendan-mcgee
+      laps: 70
+    - driver: jan-pawlowski
+      laps: 70
+    - driver: carlos-luque
+      laps: 70
+    - driver: bernardo-reckziegel
+      laps: 70
+    - driver: aleksey-romadov
+      laps: 70
+    - driver: clecio-osvaldo-pinto
+      laps: 69
+    - driver: joao-carlos-eduardo
+      laps: 69
+    - driver: aljaz-zupancic
+      laps: 69
+    - driver: gianluca-gonza
+      laps: 69
+    - driver: majo-michalovic
+      laps: 69
+    - driver: andrea-croquentio
+      laps: 68
+    - driver: gregory-moore
+      laps: 68
+    - driver: zdenek-vojtech
+      laps: 68
