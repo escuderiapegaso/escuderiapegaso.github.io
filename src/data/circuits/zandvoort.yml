@@ -1,13 +1,13 @@
-city: Zandvoort
-length: null
-laps: null
+city: Istanbul
+length: 5.338
+laps: 58
 qualiRecord:
-  time: ''
-  driver: ''
-  team: ''
-  season: null
+  time: 1:33.084
+  driver: Andrej Vidmar
+  team: Porsche Racing
+  season: 68
 raceRecord:
-  time: ''
-  driver: ''
-  team: ''
-  season: null
+  time: 1:29.212
+  driver: Juan Barnard
+  team: Chevrolet F1 Motorsports
+  season: 68
