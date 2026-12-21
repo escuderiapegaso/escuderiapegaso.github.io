@@ -65,5 +65,87 @@ qualifying:
       time: '1:54.765'
 race:
   weather: null
-  fastestLap: null
-  results: []
+  fastestLap: philippe-saintgermain-iii
+  results:
+    - driver: mitja-prevodnik
+      laps: 44
+      time: '1:23:24.015'
+    - driver: juan-barnard
+      laps: 44
+      time: '1:23:27.663'
+    - driver: andrej-vidmar
+      laps: 44
+      time: '1:23:28.577'
+    - driver: remco-raveel
+      laps: 44
+      time: '1:23:30.885'
+    - driver: philippe-saintgermain-iii
+      laps: 44
+      time: '1:23:38.325'
+    - driver: john-cannon
+      laps: 44
+      time: '1:23:39.925'
+    - driver: katarzyna-piorecka
+      laps: 44
+      time: '1:23:41.920'
+    - driver: madalynn-clara
+      laps: 44
+      time: '1:23:44.746'
+    - driver: nacer-gonza
+      laps: 44
+      time: '1:23:45.650'
+    - driver: robert-kubica-iv
+      laps: 44
+      time: '1:23:47.229'
+    - driver: jose-reckziegel
+      laps: 44
+      time: '1:23:48.304'
+    - driver: brendan-mcgee
+      laps: 44
+      time: '1:24:00.255'
+    - driver: fabricio-ze-cruz
+      laps: 44
+      time: '1:24:11.180'
+    - driver: carlos-luque
+      laps: 44
+      time: '1:24:19.098'
+    - driver: loki-asen
+      laps: 44
+      time: '1:24:26.565'
+    - driver: ryszard-ochodzki
+      laps: 44
+      time: '1:24:34.783'
+    - driver: miguel-llorens
+      laps: 44
+      time: '1:24:35.614'
+    - driver: james-berg
+      laps: 44
+      time: '1:24:45.603'
+    - driver: jan-pawlowski
+      laps: 44
+      time: '1:24:52.177'
+    - driver: bernardo-reckziegel
+      laps: 43
+    - driver: clecio-osvaldo-pinto
+      laps: 43
+    - driver: joao-carlos-eduardo
+      laps: 43
+    - driver: majo-michalovic
+      laps: 43
+    - driver: gregory-moore
+      laps: 43
+    - driver: andrea-croquentio
+      laps: 43
+    - driver: zdenek-vojtech
+      laps: 42
+    - driver: gianluca-gonza
+      laps: 42
+    - driver: aleksey-romadov
+      laps: 38
+      dnf: true
+    - driver: aljaz-zupancic
+      laps: 36
+      dnf: true
+    - driver: antonio-mateus
+      laps: 21
+      dnf: true
