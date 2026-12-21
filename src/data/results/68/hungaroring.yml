@@ -65,5 +65,85 @@ qualifying:
       time: '1:22.551'
 race:
   weather: null
-  fastestLap: null
-  results: []
+  fastestLap: john-cannon
+  results:
+    - driver: jose-reckziegel
+      laps: 70
+      time: '1:36:23.645'
+    - driver: john-cannon
+      laps: 70
+      time: '1:36:24.241'
+    - driver: mitja-prevodnik
+      laps: 70
+      time: '1:36:24.832'
+    - driver: juan-barnard
+      laps: 70
+      time: '1:36:26.637'
+    - driver: remco-raveel
+      laps: 70
+      time: '1:36:30.892'
+    - driver: philippe-saintgermain-iii
+      laps: 70
+      time: '1:36:31.743'
+    - driver: katarzyna-piorecka
+      laps: 70
+      time: '1:36:32.443'
+    - driver: andrej-vidmar
+      laps: 70
+      time: '1:36:35.350'
+    - driver: madalynn-clara
+      laps: 70
+      time: '1:36:37.097'
+    - driver: brendan-mcgee
+      laps: 70
+      time: '1:36:49.632'
+    - driver: robert-kubica-iv
+      laps: 70
+      time: '1:36:50.130'
+    - driver: antonio-mateus
+      laps: 70
+      time: '1:36:57.719'
+    - driver: nacer-gonza
+      laps: 70
+      time: '1:36:58.375'
+    - driver: fabricio-ze-cruz
+      laps: 70
+      time: '1:37:03.442'
+    - driver: miguel-llorens
+      laps: 70
+      time: '1:37:04.063'
+    - driver: loki-asen
+      laps: 70
+      time: '1:37:15.723'
+    - driver: jan-pawlowski
+      laps: 70
+      time: '1:37:26.343'
+    - driver: carlos-luque
+      laps: 70
+      time: '1:37:26.969'
+    - driver: james-berg
+      laps: 70
+      time: '1:37:27.655'
+    - driver: ryszard-ochodzki
+      laps: 69
+    - driver: bernardo-reckziegel
+      laps: 69
+    - driver: aljaz-zupancic
+      laps: 69
+    - driver: aleksey-romadov
+      laps: 69
+    - driver: gianluca-gonza
+      laps: 68
+    - driver: joao-carlos-eduardo
+      laps: 68
+    - driver: majo-michalovic
+      laps: 68
+    - driver: clecio-osvaldo-pinto
+      laps: 68
+    - driver: andrea-croquentio
+      laps: 68
+    - driver: zdenek-vojtech
+      laps: 68
+    - driver: gregory-moore
+      laps: 65
+      dnf: true
