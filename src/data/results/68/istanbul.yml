@@ -1,11 +1,9 @@
 name: Gran Premio de los Países Bajos
 round: 14
-
 qualifying:
-  weather:
+  weather: null
   results: []
-
 race:
-  weather:
-  fastestLap:
+  weather: null
+  fastestLap: null
   results: []
