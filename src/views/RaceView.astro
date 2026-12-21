@@ -510,10 +510,11 @@ const unitKeys = ['d', 'h', 'm', 's'] as const;
     background: var(--c-ink);
   }
 
+  /* Cada mapa con su proporción original (todos miden 600 px de ancho,
+     pero cada uno tiene su altura): se ve entero, sin recortes. */
   .gp-map :global(img) {
     width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
+    height: auto;
   }
 
   .gp-map figcaption {
@@ -572,9 +573,11 @@ const unitKeys = ['d', 'h', 'm', 's'] as const;
     color: var(--c-text-muted);
   }
 
+  /* El mapa como mucho a su tamaño real (600 px), para que no se vea borroso;
+     el clima ocupa el resto. */
   @media (min-width: 900px) {
     .gp-media {
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: minmax(0, 600px) minmax(18rem, 1fr);
       align-items: start;
     }
   }

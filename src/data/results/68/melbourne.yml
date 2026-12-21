@@ -1,5 +1,5 @@
 name: Gran Premio de Australia
-round: 1
+round: 3
 qualifying:
   weather:
     type: mostly-sunny

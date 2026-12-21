@@ -640,13 +640,14 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             await ghPut(gridPath(), dump(g.raw, YAML_OPTS), g.sha, `Importador: parrilla T${DATA.season} (${changes} cambio${changes > 1 ? 's' : ''})`);
           }
 
-          // 2. Ficha del circuito: las vueltas, si aún no las tenía
+          // 2. Ficha del circuito: las vueltas, si aún no las tenía.
+          //    Solo se completa una ficha que ya existe; nunca se crea una nueva.
           const laps = totalLaps();
           let savedLaps = false;
           if (session === 'race' && laps && !circuitLaps) {
             const c = await ghGet(circuitPath(race));
             const cd = (c ? load(c.text) : null) ?? {};
-            if (!cd.laps) {
+            if (c && !cd.laps) {
               setStatus(saveStatus, 'Guardando las vueltas en la ficha del circuito…');
               cd.laps = laps;
               await ghPut(circuitPath(race), dump(cd, YAML_OPTS), c?.sha, `Importador: vueltas de ${race.name}`);
