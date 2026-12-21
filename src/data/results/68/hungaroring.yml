@@ -1,11 +1,69 @@
 name: Gran Premio de Hungría
 round: 13
-
 qualifying:
-  weather:
-  results: []
-
+  weather: null
+  results:
+    - driver: mitja-prevodnik
+      time: '1:19.864'
+    - driver: jose-reckziegel
+      time: '1:19.873'
+    - driver: john-cannon
+      time: '1:19.904'
+    - driver: remco-raveel
+      time: '1:19.917'
+    - driver: juan-barnard
+      time: '1:19.943'
+    - driver: andrej-vidmar
+      time: '1:19.953'
+    - driver: madalynn-clara
+      time: '1:19.979'
+    - driver: katarzyna-piorecka
+      time: '1:20.016'
+    - driver: philippe-saintgermain-iii
+      time: '1:20.049'
+    - driver: fabricio-ze-cruz
+      time: '1:20.288'
+    - driver: brendan-mcgee
+      time: '1:20.088'
+    - driver: nacer-gonza
+      time: '1:20.131'
+    - driver: antonio-mateus
+      time: '1:20.135'
+    - driver: robert-kubica-iv
+      time: '1:20.139'
+    - driver: miguel-llorens
+      time: '1:20.244'
+    - driver: carlos-luque
+      time: '1:20.323'
+    - driver: loki-asen
+      time: '1:20.516'
+    - driver: jan-pawlowski
+      time: '1:20.573'
+    - driver: james-berg
+      time: '1:20.662'
+    - driver: ryszard-ochodzki
+      time: '1:20.817'
+    - driver: bernardo-reckziegel
+      time: '1:21.654'
+    - driver: aljaz-zupancic
+      time: '1:21.664'
+    - driver: aleksey-romadov
+      time: '1:21.723'
+    - driver: gianluca-gonza
+      time: '1:21.966'
+    - driver: joao-carlos-eduardo
+      time: '1:21.991'
+    - driver: clecio-osvaldo-pinto
+      time: '1:21.993'
+    - driver: gregory-moore
+      time: '1:22.304'
+    - driver: andrea-croquentio
+      time: '1:22.431'
+    - driver: majo-michalovic
+      time: '1:22.457'
+    - driver: zdenek-vojtech
+      time: '1:22.551'
 race:
-  weather:
-  fastestLap:
+  weather: null
+  fastestLap: null
   results: []
