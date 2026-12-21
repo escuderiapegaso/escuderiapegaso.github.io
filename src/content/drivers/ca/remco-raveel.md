@@ -13,7 +13,7 @@ statsBefore:
   podiums: 12
   poles: 0
   fastestLaps: 11
-  points: 883
+  points: 885
   titles: 0
 ---
 
