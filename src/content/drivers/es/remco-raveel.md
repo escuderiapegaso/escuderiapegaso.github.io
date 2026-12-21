@@ -5,16 +5,16 @@ birthplace: Flandes, Bélgica
 career:
   - team: Escudería Pegaso
     from: 61
-    to: null
+    to: 68
 statsBefore:
   season: 67
-  starts: null
-  wins: null
-  podiums: null
-  poles: null
-  fastestLaps: null
-  points: null
-  titles: null
+  starts: 168
+  wins: 2
+  podiums: 12
+  poles: 0
+  fastestLaps: 11
+  points: 883
+  titles: 0
 ---
 
 Mucho antes de llegar a las Rookie Series de My Racing Career, Remco Raveel ya buscaba la línea perfecta. Nacido en la región belga de Flandes, Remco creció entre dos mundos aparentemente distintos. Su padre, Lucas Raveel, era un reputado artista contemporáneo, conocido por sus ideas poco convencionales y por negarse a seguir las modas. Su madre, Sofie De Wilde, era ciclista profesional y había construido su carrera sobre la disciplina, el sacrificio y una dedicación incansable.
