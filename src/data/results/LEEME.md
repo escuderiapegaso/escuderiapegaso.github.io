@@ -1,6 +1,11 @@
 # Resultados
 
-**Lo normal es editarlos desde el panel: https://escuderiapegaso.github.io/admin/ → «Resultados · T68».**
+**Lo más rápido es pegarlos con el importador: https://escuderiapegaso.github.io/admin/importar/**
+(copias la tabla «Resultats» de MRC, la pegas, revisas y guardas).
+
+También se pueden editar a mano desde el panel: https://escuderiapegaso.github.io/admin/ → «Resultados · T68».
+
+Si MRC escribe mal un apellido, la corrección se añade en `CORRECTIONS`, en `src/lib/mrc-import.js`.
 Lo que sigue explica el formato de los archivos, por si alguna vez hay que tocarlos a mano.
 
 Un archivo por Gran Premio y temporada: `src/data/results/<temporada>/<circuito>.yml`.

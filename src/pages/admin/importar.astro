@@ -1,0 +1,840 @@
+---
+/**
+ * Importador de resultados de MRC · /admin/importar/
+ *
+ * Se pega la tabla copiada de MRC, la página reconoce a cada piloto de la
+ * parrilla (src/data/grids/<temporada>.yml) y guarda los resultados en
+ * src/data/results/<temporada>/<circuito>.yml mediante la API de GitHub,
+ * con el mismo token que el panel. La web se publica sola al guardar.
+ *
+ * Todo ocurre en el navegador: el token solo se envía a api.github.com.
+ */
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/michroma/400.css';
+import '../../styles/global.css';
+import { season } from '../../data/team';
+import { races } from '../../data/calendar';
+import { racePath } from '../../data/races';
+import { withBase } from '../../i18n/routes';
+import { normalize } from '../../lib/mrc-import.js';
+
+// Nombres de país (catalán, castellano e inglés) → código ISO, para pilotos nuevos
+const countries: Record<string, string> = {};
+const codes: string[] = [];
+for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) codes.push(String.fromCharCode(a, b));
+for (const lang of ['ca', 'es', 'en']) {
+  const names = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' });
+  for (const code of codes) {
+    const name = names.of(code);
+    if (name) countries[normalize(name)] ??= code;
+  }
+}
+Object.assign(countries, {
+  "estats units d'america": 'US',
+  'estados unidos de america': 'US',
+  'united states of america': 'US',
+  'republica txeca': 'CZ',
+  'republica checa': 'CZ',
+  'czech republic': 'CZ',
+  'gran bretanya': 'GB',
+  'gran bretana': 'GB',
+  'great britain': 'GB',
+  anglaterra: 'GB',
+  inglaterra: 'GB',
+  england: 'GB',
+  holanda: 'NL',
+});
+
+const data = {
+  season: season.number,
+  repo: 'escuderiapegaso/escuderiapegaso.github.io',
+  branch: 'main',
+  races: races.map((r) => ({
+    circuit: r.circuit,
+    round: r.round,
+    name: r.name.es,
+    raceStart: r.raceStart,
+    href: racePath('es', r),
+  })),
+  countries,
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Importar resultados · Escudería Pegaso</title>
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png')} />
+  </head>
+  <body>
+    <main class="imp">
+      <header class="imp__head">
+        <a class="imp__back" href={withBase('/admin/')}>← Volver al panel</a>
+        <h1 class="display">Importar resultados de MRC</h1>
+        <p>Temporada {season.number}</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Sesión</h2>
+        <div class="row">
+          <label>
+            Gran Premio
+            <select id="gp">
+              {data.races.map((r) => <option value={r.circuit}>R{r.round} · {r.name}</option>)}
+            </select>
+          </label>
+          <label>
+            Sesión
+            <select id="session">
+              <option value="qualifying">Clasificación</option>
+              <option value="race" disabled>Carrera (pronto)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Pega los resultados</h2>
+        <p class="help">
+          En MRC, selecciona la tabla «Resultats» entera, desde el título hasta el último piloto, cópiala con
+          Ctrl+C y pégala aquí con Ctrl+V.
+        </p>
+        <textarea id="input" rows="9" spellcheck="false" placeholder={'Resultats\n1\nEslovènia M. Prevodnik\n01:23.052\n2\n…'}></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn--primary" id="read">Leer resultados</button>
+          <p class="status" id="read-status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card" id="review" hidden>
+        <h2>3. Revisa</h2>
+        <p class="summary" id="summary"></p>
+        <ul class="warnings" id="warnings"></ul>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Pos.</th>
+                <th scope="col">En MRC</th>
+                <th scope="col">Piloto de la parrilla</th>
+                <th scope="col">Tiempo</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="save-card" hidden>
+        <h2>4. Guarda</h2>
+        <p class="existing" id="existing"></p>
+        <label class="token">
+          Token de GitHub
+          <input type="password" id="token" autocomplete="off" spellcheck="false" />
+        </label>
+        <p class="help" id="token-help"></p>
+        <label class="check"><input type="checkbox" id="remember" /> Recordar el token en este navegador</label>
+        <div class="actions">
+          <button type="button" class="btn btn--primary" id="save" disabled>Guardar en la web</button>
+          <p class="status" id="save-status" role="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <script type="application/json" id="import-data" is:inline set:html={json} />
+
+    <script>
+      import { load, dump } from 'js-yaml';
+      import { parseQualifying, matchDriver, slugify, countryCode } from '../../lib/mrc-import.js';
+
+      interface Driver {
+        id: string;
+        name: string;
+        mrc?: string;
+        country?: string;
+        number?: number | null;
+        team: string;
+        helmet?: string;
+      }
+      interface Team {
+        id: string;
+        name: string;
+      }
+      interface Race {
+        circuit: string;
+        round: number;
+        name: string;
+        raceStart: string;
+        href: string;
+      }
+      interface Row {
+        pos: number;
+        line: string;
+        country: string;
+        name: string;
+        time?: string;
+        auto: boolean;
+        ambiguous: string[];
+        choice: string;
+        nd: { name: string; country: string; number: string; team: string };
+      }
+
+      const DATA = JSON.parse(document.getElementById('import-data')!.textContent!) as {
+        season: number;
+        repo: string;
+        branch: string;
+        races: Race[];
+        countries: Record<string, string>;
+      };
+      const API = `https://api.github.com/repos/${DATA.repo}/contents/`;
+      const TOKEN_KEY = 'pegaso-import.token';
+      const NEW = '__new';
+      const YAML_OPTS = { lineWidth: -1, noRefs: true };
+
+      const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const gpSel = el<HTMLSelectElement>('gp');
+      const sessionSel = el<HTMLSelectElement>('session');
+      const input = el<HTMLTextAreaElement>('input');
+      const readBtn = el<HTMLButtonElement>('read');
+      const readStatus = el('read-status');
+      const review = el('review');
+      const summary = el('summary');
+      const warningsList = el('warnings');
+      const tbody = el('rows');
+      const saveCard = el('save-card');
+      const existing = el('existing');
+      const tokenInput = el<HTMLInputElement>('token');
+      const tokenHelp = el('token-help');
+      const remember = el<HTMLInputElement>('remember');
+      const saveBtn = el<HTMLButtonElement>('save');
+      const saveStatus = el('save-status');
+
+      let grid: { teams: Team[]; drivers: Driver[] } = { teams: [], drivers: [] };
+      let rows: Row[] = [];
+      let existingCount = 0;
+
+      /* ---------- Utilidades ---------- */
+
+      const gridPath = () => `src/data/grids/${DATA.season}.yml`;
+      const resultsPath = (r: Race) => `src/data/results/${DATA.season}/${r.circuit}.yml`;
+      const currentRace = () => DATA.races.find((r) => r.circuit === gpSel.value)!;
+      const teamName = (id: string) => grid.teams.find((t) => t.id === id)?.name ?? id;
+      const driverName = (id: string) => grid.drivers.find((d) => d.id === id)?.name ?? id;
+
+      function setStatus(node: HTMLElement, text: string, kind: 'info' | 'error' | 'ok' = 'info') {
+        node.textContent = text;
+        node.dataset.kind = kind;
+      }
+
+      function make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      }
+
+      function fromBase64(b64: string) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+      }
+
+      function toBase64(text: string) {
+        const bytes = new TextEncoder().encode(text);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      }
+
+      /* ---------- Token ---------- */
+
+      function panelToken(): string {
+        try {
+          return JSON.parse(localStorage.getItem('sveltia-cms.user') ?? 'null')?.token ?? '';
+        } catch {
+          return '';
+        }
+      }
+
+      const currentToken = () => tokenInput.value.trim() || localStorage.getItem(TOKEN_KEY) || panelToken();
+
+      function describeToken() {
+        if (tokenInput.value.trim()) tokenHelp.textContent = 'Se usará el token que acabas de pegar.';
+        else if (localStorage.getItem(TOKEN_KEY)) tokenHelp.textContent = 'Se usará el token guardado en este navegador. Pega otro solo si quieres cambiarlo.';
+        else if (panelToken()) tokenHelp.textContent = 'Se usará tu sesión del panel en este navegador. No hace falta pegar nada.';
+        else tokenHelp.textContent = 'Pega el mismo token que usas para entrar en el panel.';
+      }
+
+      /* ---------- GitHub ---------- */
+
+      function headers(withToken = true): Record<string, string> {
+        const h: Record<string, string> = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+        const token = currentToken();
+        if (withToken && token) h.Authorization = `Bearer ${token}`;
+        return h;
+      }
+
+      async function ghError(res: Response, action: string) {
+        let msg = '';
+        try {
+          msg = (await res.json()).message ?? '';
+        } catch {
+          /* sin cuerpo */
+        }
+        if (res.status === 401) return 'El token no es válido o ha caducado. Crea uno nuevo en GitHub y pégalo abajo.';
+        if (res.status === 403 && /rate limit/i.test(msg))
+          return 'GitHub ha limitado las consultas un rato. Pega tu token (así el límite es mucho mayor) o espera unos minutos.';
+        if (res.status === 403 || res.status === 404)
+          return 'El token no tiene permiso para escribir en el repositorio. Necesita «Contents: Read and write» en escuderiapegaso.github.io.';
+        if (res.status === 409 || res.status === 422)
+          return 'El archivo ha cambiado mientras tanto (quizá desde el panel). Vuelve a pulsar «Guardar en la web».';
+        return `GitHub ha dado un error al ${action} (${res.status}${msg ? `: ${msg}` : ''}).`;
+      }
+
+      async function ghGet(path: string): Promise<{ sha: string; text: string } | null> {
+        let res = await fetch(`${API}${path}?ref=${DATA.branch}`, { headers: headers(), cache: 'no-store' });
+        // El repositorio es público: si el token falla, se puede leer sin él
+        if (res.status === 401) res = await fetch(`${API}${path}?ref=${DATA.branch}`, { headers: headers(false), cache: 'no-store' });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(await ghError(res, 'leer'));
+        const json = await res.json();
+        return { sha: json.sha, text: fromBase64(json.content) };
+      }
+
+      async function ghPut(path: string, text: string, sha: string | undefined, message: string) {
+        const res = await fetch(`${API}${path}`, {
+          method: 'PUT',
+          headers: { ...headers(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, content: toBase64(text), branch: DATA.branch, ...(sha ? { sha } : {}) }),
+        });
+        if (!res.ok) throw new Error(await ghError(res, 'guardar'));
+      }
+
+      async function loadGrid() {
+        const file = await ghGet(gridPath());
+        if (!file) throw new Error(`No encuentro la parrilla ${gridPath()} en GitHub.`);
+        const raw = (load(file.text) ?? {}) as { teams?: Team[]; drivers?: Driver[] };
+        raw.teams ??= [];
+        raw.drivers ??= [];
+        return { sha: file.sha, raw: raw as { teams: Team[]; drivers: Driver[] } };
+      }
+
+      /* ---------- Paso 2: leer ---------- */
+
+      async function read() {
+        saveStatus.textContent = '';
+        const parsed = parseQualifying(input.value);
+        if (!parsed.rows.length) {
+          review.hidden = true;
+          saveCard.hidden = true;
+          setStatus(readStatus, parsed.warnings[0] ?? 'No he encontrado resultados.', 'error');
+          return;
+        }
+
+        readBtn.disabled = true;
+        setStatus(readStatus, 'Leyendo la parrilla en GitHub…');
+        try {
+          grid = (await loadGrid()).raw;
+        } catch (e) {
+          setStatus(readStatus, (e as Error).message, 'error');
+          readBtn.disabled = false;
+          return;
+        }
+        readBtn.disabled = false;
+        readStatus.textContent = '';
+
+        rows = parsed.rows.map((p) => {
+          const m = matchDriver(p.line, grid.drivers);
+          return {
+            pos: p.pos,
+            line: p.line,
+            country: p.country,
+            name: p.name,
+            time: p.time,
+            auto: !!m.driver,
+            ambiguous: (m.ambiguous ?? []).map((d: Driver) => d.id),
+            choice: m.driver?.id ?? '',
+            nd: { name: p.name, country: countryCode(p.country, DATA.countries), number: '', team: '' },
+          };
+        });
+
+        warningsList.replaceChildren(...parsed.warnings.map((w) => make('li', {}, w)));
+        renderRows();
+        review.hidden = false;
+        saveCard.hidden = false;
+        describeToken();
+        validate();
+        checkExisting();
+        review.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function checkExisting() {
+        const race = currentRace();
+        existingCount = 0;
+        existing.textContent = `Comprobando si ${race.name} ya tiene resultados…`;
+        try {
+          const file = await ghGet(resultsPath(race));
+          const data = file ? ((load(file.text) ?? {}) as any) : {};
+          existingCount = Array.isArray(data?.qualifying?.results) ? data.qualifying.results.length : 0;
+          existing.textContent = existingCount
+            ? `⚠ ${race.name} ya tiene ${existingCount} resultados de clasificación. Al guardar se sustituirán.`
+            : `Se guardará como la clasificación de ${race.name} (ronda ${race.round}).`;
+        } catch (e) {
+          existing.textContent = (e as Error).message;
+        }
+      }
+
+      /* ---------- Paso 3: revisar ---------- */
+
+      function driverSelect(row: Row) {
+        const sel = make('select', { className: 'pick' });
+        sel.setAttribute('aria-label', `Piloto de la posición ${row.pos}`);
+        sel.append(make('option', { value: '' }, '— Elige un piloto —'));
+        [...grid.drivers]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .forEach((d) => {
+            const num = d.number !== undefined && d.number !== null ? ` #${d.number}` : '';
+            sel.append(make('option', { value: d.id }, `${d.name}${num} · ${teamName(d.team)}`));
+          });
+        sel.append(make('option', { value: NEW }, '➕ Añadir a la parrilla…'));
+        sel.value = row.choice;
+        sel.addEventListener('change', () => {
+          row.choice = sel.value;
+          row.auto = false;
+          renderRows();
+          validate();
+        });
+        return sel;
+      }
+
+      function newDriverForm(row: Row) {
+        const field = (label: string, node: HTMLElement) => make('label', { className: 'nd__field' }, label, node);
+        const name = make('input', { value: row.nd.name, type: 'text' });
+        const country = make('input', { value: row.nd.country, type: 'text', maxLength: 2, size: 3 });
+        const number = make('input', { value: row.nd.number, type: 'number', min: '0' });
+        const team = make('select');
+        team.append(make('option', { value: '' }, '— Equipo —'), ...grid.teams.map((t) => make('option', { value: t.id }, t.name)));
+        team.value = row.nd.team;
+        name.addEventListener('input', () => ((row.nd.name = name.value), validate()));
+        country.addEventListener('input', () => (row.nd.country = country.value));
+        number.addEventListener('input', () => (row.nd.number = number.value));
+        team.addEventListener('change', () => ((row.nd.team = team.value), validate()));
+        return make(
+          'div',
+          { className: 'nd' },
+          field('Nombre completo', name),
+          field('País', country),
+          field('Dorsal', number),
+          field('Equipo', team)
+        );
+      }
+
+      function renderRows() {
+        tbody.replaceChildren(
+          ...rows.flatMap((row) => {
+            const state = !row.choice ? 'missing' : row.choice === NEW ? 'new' : row.auto ? 'auto' : 'manual';
+            const badge = { missing: 'Falta elegir', new: 'Piloto nuevo', auto: 'Reconocido', manual: 'Elegido a mano' }[state];
+            const mrcCell = make(
+              'td',
+              {},
+              make('span', { className: 'mrc-name' }, row.name || row.line),
+              make('span', { className: 'mrc-country' }, row.country)
+            );
+            const pickCell = make('td', {}, driverSelect(row), make('span', { className: `badge badge--${state}` }, badge));
+            if (row.ambiguous.length && !row.choice) {
+              pickCell.append(make('span', { className: 'note' }, `Varios posibles: ${row.ambiguous.map(driverName).join(' / ')}`));
+            }
+            const tr = make(
+              'tr',
+              { className: `is-${state}` },
+              make('td', { className: 'pos' }, String(row.pos)),
+              mrcCell,
+              pickCell,
+              make('td', { className: 'time' }, row.time ?? 'sin tiempo')
+            );
+            if (row.choice !== NEW) return [tr];
+            const formRow = make('tr', { className: 'is-new nd-row' }, make('td'), make('td', { colSpan: 3 }, newDriverForm(row)));
+            return [tr, formRow];
+          })
+        );
+      }
+
+      function validate() {
+        const problems: string[] = [];
+        const seen = new Map<string, number>();
+        for (const r of rows) {
+          if (!r.choice) problems.push(`Posición ${r.pos}: falta elegir el piloto.`);
+          else if (r.choice === NEW) {
+            if (!r.nd.name.trim()) problems.push(`Posición ${r.pos}: escribe el nombre del piloto nuevo.`);
+            if (!r.nd.team) problems.push(`Posición ${r.pos}: elige el equipo del piloto nuevo.`);
+          } else if (seen.has(r.choice)) {
+            problems.push(`${driverName(r.choice)} aparece en las posiciones ${seen.get(r.choice)} y ${r.pos}.`);
+          } else seen.set(r.choice, r.pos);
+        }
+        const auto = rows.filter((r) => r.auto && r.choice).length;
+        summary.textContent = `${rows.length} pilotos leídos · ${auto} reconocidos solos · ${rows.length - auto} revisados o por revisar.`;
+        const parsedWarnings = [...warningsList.querySelectorAll('li:not(.problem)')];
+        warningsList.replaceChildren(...parsedWarnings, ...problems.map((p) => make('li', { className: 'problem' }, p)));
+        saveBtn.disabled = problems.length > 0;
+      }
+
+      /* ---------- Paso 4: guardar ---------- */
+
+      async function save() {
+        const race = currentRace();
+        if (!currentToken()) {
+          setStatus(saveStatus, 'Pega tu token de GitHub para poder guardar.', 'error');
+          tokenInput.focus();
+          return;
+        }
+        if (existingCount && !confirm(`${race.name} ya tiene ${existingCount} resultados de clasificación. ¿Sustituirlos?`)) return;
+
+        if (remember.checked && tokenInput.value.trim()) localStorage.setItem(TOKEN_KEY, tokenInput.value.trim());
+        if (!remember.checked) localStorage.removeItem(TOKEN_KEY);
+
+        saveBtn.disabled = true;
+        try {
+          // 1. Parrilla: pilotos nuevos y nombres de MRC aprendidos
+          setStatus(saveStatus, 'Comprobando la parrilla…');
+          const g = await loadGrid();
+          const ids = new Set(g.raw.drivers.map((d) => d.id));
+          let changes = 0;
+          const finalIds = rows.map((r) => {
+            if (r.choice === NEW) {
+              const base = slugify(r.nd.name) || 'piloto';
+              let id = base;
+              for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+              ids.add(id);
+              const d: Driver = { id, name: r.nd.name.trim(), mrc: r.name };
+              const country = r.nd.country.trim().toUpperCase();
+              if (/^[A-Z]{2}$/.test(country)) d.country = country;
+              if (r.nd.number.trim() !== '' && Number.isFinite(Number(r.nd.number))) d.number = Number(r.nd.number);
+              d.team = r.nd.team;
+              g.raw.drivers.push(d);
+              changes++;
+              return id;
+            }
+            const d = g.raw.drivers.find((x) => x.id === r.choice);
+            if (!d) throw new Error(`«${driverName(r.choice)}» ya no está en la parrilla. Vuelve a pulsar «Leer resultados».`);
+            if (!matchDriver(r.line, [d]).driver) {
+              d.mrc = r.name; // la próxima vez se reconocerá solo
+              changes++;
+            }
+            return d.id;
+          });
+          if (changes) {
+            setStatus(saveStatus, 'Actualizando la parrilla…');
+            await ghPut(gridPath(), dump(g.raw, YAML_OPTS), g.sha, `Importador: parrilla T${DATA.season} (${changes} cambio${changes > 1 ? 's' : ''})`);
+          }
+
+          // 2. Resultados: solo se sustituye esta sesión; el resto del archivo se conserva
+          setStatus(saveStatus, 'Guardando los resultados…');
+          const file = await ghGet(resultsPath(race));
+          const data = (file ? load(file.text) : null) ?? { name: race.name, round: race.round };
+          if (!data.qualifying || typeof data.qualifying !== 'object') data.qualifying = { weather: null };
+          data.qualifying.results = rows.map((r, i) => (r.time ? { driver: finalIds[i], time: r.time } : { driver: finalIds[i] }));
+          await ghPut(resultsPath(race), dump(data, YAML_OPTS), file?.sha, `Importa clasificación: ${race.name} (T${DATA.season})`);
+
+          existingCount = rows.length;
+          rows.forEach((r, i) => {
+            r.choice = finalIds[i];
+            r.auto = true;
+          });
+          saveStatus.dataset.kind = 'ok';
+          saveStatus.replaceChildren(
+            'Guardado. La web se actualizará en 1–2 minutos. ',
+            make('a', { href: race.href, target: '_blank' }, 'Ver la ficha del GP'),
+            ' · ',
+            make('a', { href: `https://github.com/${DATA.repo}/actions`, target: '_blank' }, 'Ver el progreso en GitHub')
+          );
+          describeToken();
+        } catch (e) {
+          setStatus(saveStatus, (e as Error).message, 'error');
+        } finally {
+          saveBtn.disabled = false;
+        }
+      }
+
+      /* ---------- Inicio ---------- */
+
+      const now = Date.now();
+      const upcoming = DATA.races.findIndex((r) => Date.parse(r.raceStart) + 2 * 86400000 > now);
+      gpSel.value = DATA.races[upcoming === -1 ? DATA.races.length - 1 : upcoming].circuit;
+      remember.checked = !!localStorage.getItem(TOKEN_KEY);
+
+      readBtn.addEventListener('click', read);
+      saveBtn.addEventListener('click', save);
+      tokenInput.addEventListener('input', describeToken);
+      gpSel.addEventListener('change', () => {
+        if (!saveCard.hidden) checkExisting();
+      });
+      sessionSel.addEventListener('change', () => {
+        if (!saveCard.hidden) checkExisting();
+      });
+      describeToken();
+    </script>
+
+    <style>
+      body {
+        background: var(--c-surface);
+      }
+
+      .imp {
+        display: grid;
+        gap: 1.25rem;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem var(--gutter) 4rem;
+      }
+
+      .imp__head h1 {
+        margin-top: 0.75rem;
+        font-size: clamp(1.375rem, 1rem + 1.6vw, 2rem);
+      }
+
+      .imp__head p {
+        color: var(--c-text-muted);
+      }
+
+      .imp__back {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--c-primary);
+      }
+
+      .card {
+        padding: 1.5rem;
+        background: #fff;
+        border: 1px solid var(--c-line);
+        border-top: 3px solid var(--c-primary);
+      }
+
+      .card[hidden] {
+        display: none;
+      }
+
+      .card h2 {
+        margin-bottom: 1rem;
+        font-size: 1.125rem;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 1.5rem;
+      }
+
+      label {
+        display: grid;
+        gap: 0.35rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--c-text-muted);
+      }
+
+      select,
+      input,
+      textarea {
+        font: inherit;
+        font-size: 0.9375rem;
+        color: var(--c-text);
+        padding: 0.5rem 0.65rem;
+        border: 1px solid var(--c-silver);
+        border-radius: var(--radius);
+        background: #fff;
+      }
+
+      select:focus,
+      input:focus,
+      textarea:focus {
+        outline: 2px solid var(--c-primary);
+        outline-offset: 1px;
+      }
+
+      textarea {
+        width: 100%;
+        margin-top: 0.75rem;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.875rem;
+      }
+
+      .help {
+        font-size: 0.9375rem;
+        color: var(--c-text-muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+        margin-top: 1rem;
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .status[data-kind='error'] {
+        color: #b3261e;
+        font-weight: 600;
+      }
+
+      .status[data-kind='ok'] {
+        color: #1b6b2f;
+        font-weight: 600;
+      }
+
+      .status a {
+        color: inherit;
+      }
+
+      .summary {
+        font-weight: 600;
+      }
+
+      .warnings {
+        margin: 0.5rem 0 1rem;
+        padding-left: 1.25rem;
+        color: #8a5a00;
+      }
+
+      .warnings .problem {
+        color: #b3261e;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--c-line);
+      }
+
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+      }
+
+      .tbl th,
+      .tbl td {
+        padding: 0.5rem 0.65rem;
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--c-line);
+      }
+
+      .tbl thead th {
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--c-text-muted);
+        background: var(--c-surface);
+      }
+
+      .tbl :global(.pos) {
+        width: 3rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .tbl :global(.time) {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .tbl :global(.mrc-name) {
+        display: block;
+        font-weight: 600;
+      }
+
+      .tbl :global(.mrc-country) {
+        display: block;
+        font-size: 0.8125rem;
+        color: var(--c-text-muted);
+      }
+
+      .tbl :global(.pick) {
+        max-width: 100%;
+      }
+
+      .tbl :global(.badge) {
+        display: inline-block;
+        margin-left: 0.5rem;
+        padding: 0.1rem 0.45rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-radius: 2px;
+      }
+
+      .tbl :global(.badge--auto) {
+        background: #e3f1e6;
+        color: #1b6b2f;
+      }
+
+      .tbl :global(.badge--manual),
+      .tbl :global(.badge--new) {
+        background: #e7eefb;
+        color: #1f4aa8;
+      }
+
+      .tbl :global(.badge--missing) {
+        background: #fdecea;
+        color: #b3261e;
+      }
+
+      .tbl :global(tr.is-missing) > :global(td) {
+        background: #fff7f6;
+      }
+
+      .tbl :global(.note) {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.8125rem;
+        color: #8a5a00;
+      }
+
+      .tbl :global(.nd) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.25rem 0 0.5rem;
+      }
+
+      .tbl :global(.nd input[type='number']) {
+        width: 5rem;
+      }
+
+      .existing {
+        margin-bottom: 1rem;
+        font-weight: 600;
+      }
+
+      .token input {
+        width: min(100%, 32rem);
+      }
+
+      .token + .help {
+        margin-top: 0.35rem;
+        font-size: 0.875rem;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: var(--c-text);
+      }
+    </style>
+  </body>
+</html>

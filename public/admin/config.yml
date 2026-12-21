@@ -180,7 +180,7 @@ collections:
   - name: results-68
     label: Resultados · T68
     label_singular: Gran Premio
-    description: Clima, clasificación y carrera de cada Gran Premio de la temporada 68.
+    description: 'Clima, clasificación y carrera de cada Gran Premio de la temporada 68. Para pegar resultados copiados de MRC: https://escuderiapegaso.github.io/admin/importar/'
     folder: /src/data/results/68
     extension: yml
     format: yaml
@@ -376,6 +376,7 @@ collections:
             fields:
               - { name: id, label: Identificador, hint: 'En minúsculas con guiones (p. ej. john-cannon).', widget: string, pattern: ['^[a-z0-9-]+$', 'Solo minúsculas, números y guiones'] }
               - { name: name, label: Nombre, widget: string }
+              - { name: mrc, label: Nombre en MRC (opcional), hint: 'Como sale en los resultados de MRC, p. ej. «J. Cannon». Solo hace falta si el importador no lo reconoce solo.', widget: string, required: false }
               - { name: country, label: País, hint: 'Código de dos letras: CA, BE, ES…', widget: string, required: false, pattern: ['^[A-Za-z]{2}$', 'Dos letras'] }
               - { name: number, label: Dorsal, widget: number, value_type: int, min: 0, required: false }
               - name: team

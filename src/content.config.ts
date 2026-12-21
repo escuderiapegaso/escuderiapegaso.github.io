@@ -89,6 +89,8 @@ const grids = defineCollection({
       z.object({
         id: z.string(),
         name: z.string(),
+        /** Cómo lo escribe MRC en los resultados (lo usa el importador /admin/importar/). */
+        mrc: optionalText,
         country: optionalText,
         number: optionalNumber,
         team: z.string(),
