@@ -1,11 +1,89 @@
 name: Gran Premio de China
 round: 2
-
 qualifying:
-  weather:
+  weather: null
   results: []
-
 race:
-  weather:
-  fastestLap:
-  results: []
+  weather: null
+  fastestLap: madalynn-clara
+  results:
+    - driver: mitja-prevodnik
+      laps: 55
+      time: '1:30:49.070'
+    - driver: philippe-saintgermain-iii
+      laps: 55
+      time: '1:30:52.920'
+    - driver: andrej-vidmar
+      laps: 55
+      time: '1:30:54.551'
+    - driver: jose-reckziegel
+      laps: 55
+      time: '1:31:05.426'
+    - driver: robert-kubica-iv
+      laps: 55
+      time: '1:31:09.750'
+    - driver: john-cannon
+      laps: 55
+      time: '1:31:12.317'
+    - driver: juan-barnard
+      laps: 55
+      time: '1:31:16.835'
+    - driver: katarzyna-piorecka
+      laps: 55
+      time: '1:31:31.228'
+    - driver: fabricio-ze-cruz
+      laps: 55
+      time: '1:31:35.658'
+    - driver: nacer-gonza
+      laps: 55
+      time: '1:31:38.723'
+    - driver: madalynn-clara
+      laps: 55
+      time: '1:31:39.413'
+    - driver: miguel-llorens
+      laps: 55
+      time: '1:31:42.430'
+    - driver: remco-raveel
+      laps: 55
+      time: '1:31:42.734'
+    - driver: carlos-luque
+      laps: 55
+      time: '1:31:45.618'
+    - driver: ryszard-ochodzki
+      laps: 55
+      time: '1:32:07.731'
+    - driver: loki-asen
+      laps: 55
+      time: '1:32:10.635'
+    - driver: jan-pawlowski
+      laps: 55
+      time: '1:32:26.317'
+    - driver: james-berg
+      laps: 54
+    - driver: antonio-mateus
+      laps: 54
+    - driver: bernardo-reckziegel
+      laps: 54
+    - driver: aleksey-romadov
+      laps: 54
+    - driver: joao-carlos-eduardo
+      laps: 54
+    - driver: gregory-moore
+      laps: 53
+    - driver: clecio-osvaldo-pinto
+      laps: 53
+    - driver: majo-michalovic
+      laps: 53
+    - driver: zdenek-vojtech
+      laps: 53
+    - driver: gianluca-gonza
+      laps: 52
+    - driver: aljaz-zupancic
+      laps: 49
+      dnf: true
+    - driver: andrea-croquentio
+      laps: 41
+      dnf: true
+    - driver: brendan-mcgee
+      laps: 34
+      dnf: true
