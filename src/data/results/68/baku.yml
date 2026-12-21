@@ -1,69 +1,73 @@
 name: Gran Premio de Azerbaiyán
 round: 17
 qualifying:
-  weather: null
+  weather:
+    type: sunny
+    chance: 0
   results:
     - driver: philippe-saintgermain-iii
-      time: '1:43.448'
+      time: 1:43.448
     - driver: jose-reckziegel
-      time: '1:43.485'
+      time: 1:43.485
     - driver: mitja-prevodnik
-      time: '1:43.496'
+      time: 1:43.496
     - driver: katarzyna-piorecka
-      time: '1:43.502'
+      time: 1:43.502
     - driver: andrej-vidmar
-      time: '1:43.542'
+      time: 1:43.542
     - driver: robert-kubica-iv
-      time: '1:43.543'
+      time: 1:43.543
     - driver: remco-raveel
-      time: '1:43.627'
+      time: 1:43.627
     - driver: madalynn-clara
-      time: '1:43.705'
+      time: 1:43.705
     - driver: john-cannon
-      time: '1:44.014'
+      time: 1:44.014
     - driver: juan-barnard
-      time: '1:44.079'
+      time: 1:44.079
     - driver: brendan-mcgee
-      time: '1:43.776'
+      time: 1:43.776
     - driver: nacer-gonza
-      time: '1:43.810'
+      time: 1:43.810
     - driver: fabricio-ze-cruz
-      time: '1:43.951'
+      time: 1:43.951
     - driver: antonio-mateus
-      time: '1:43.962'
+      time: 1:43.962
     - driver: miguel-llorens
-      time: '1:44.033'
+      time: 1:44.033
     - driver: carlos-luque
-      time: '1:44.100'
+      time: 1:44.100
     - driver: loki-asen
-      time: '1:44.328'
+      time: 1:44.328
     - driver: jan-pawlowski
-      time: '1:44.476'
+      time: 1:44.476
     - driver: james-berg
-      time: '1:44.662'
+      time: 1:44.662
     - driver: ryszard-ochodzki
-      time: '1:44.774'
+      time: 1:44.774
     - driver: aljaz-zupancic
-      time: '1:45.661'
+      time: 1:45.661
     - driver: bernardo-reckziegel
-      time: '1:45.802'
+      time: 1:45.802
     - driver: aleksey-romadov
-      time: '1:45.836'
+      time: 1:45.836
     - driver: joao-carlos-eduardo
-      time: '1:46.004'
+      time: 1:46.004
     - driver: clecio-osvaldo-pinto
-      time: '1:46.058'
+      time: 1:46.058
     - driver: gregory-moore
-      time: '1:46.429'
+      time: 1:46.429
     - driver: majo-michalovic
-      time: '1:46.619'
+      time: 1:46.619
     - driver: andrea-croquentio
-      time: '1:46.846'
+      time: 1:46.846
     - driver: zdenek-vojtech
-      time: '1:47.299'
+      time: 1:47.299
     - driver: gianluca-gonza
-      time: '1:48.300'
+      time: 1:48.300
 race:
-  weather: null
+  weather:
+    type: sunny
+    chance: 0
   fastestLap: null
   results: []
