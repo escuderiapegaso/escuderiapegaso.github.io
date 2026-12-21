@@ -11,11 +11,11 @@ career:
     to: null
 statsBefore:
   season: 67
-  starts: null
-  wins: null
-  podiums: null
-  poles: null
-  fastestLaps: null
-  points: null
-  titles: null
+  starts: 120
+  wins: 22
+  podiums: 48
+  poles: 24
+  fastestLaps: 8
+  points: 1321
+  titles: 1
 ---
