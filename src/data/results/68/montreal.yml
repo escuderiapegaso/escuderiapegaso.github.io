@@ -6,68 +6,147 @@ qualifying:
     chance: 23
   results:
     - driver: john-cannon
-      time: 1:22.948
+      time: '1:22.948'
     - driver: andrej-vidmar
-      time: 1:22.960
+      time: '1:22.960'
     - driver: jose-reckziegel
-      time: 1:23.010
+      time: '1:23.010'
     - driver: katarzyna-piorecka
-      time: 1:23.043
+      time: '1:23.043'
     - driver: juan-barnard
-      time: 1:23.075
+      time: '1:23.075'
     - driver: remco-raveel
-      time: 1:23.084
+      time: '1:23.084'
     - driver: mitja-prevodnik
-      time: 1:23.109
+      time: '1:23.109'
     - driver: madalynn-clara
-      time: 1:23.281
+      time: '1:23.281'
     - driver: robert-kubica-iv
-      time: 1:23.350
+      time: '1:23.350'
     - driver: philippe-saintgermain-iii
-      time: 1:23.512
+      time: '1:23.512'
     - driver: nacer-gonza
-      time: 1:23.199
+      time: '1:23.199'
     - driver: brendan-mcgee
-      time: 1:23.213
+      time: '1:23.213'
     - driver: fabricio-ze-cruz
-      time: 1:23.382
+      time: '1:23.382'
     - driver: antonio-mateus
-      time: 1:23.395
+      time: '1:23.395'
     - driver: carlos-luque
-      time: 1:23.415
+      time: '1:23.415'
     - driver: miguel-llorens
-      time: 1:23.578
+      time: '1:23.578'
     - driver: loki-asen
-      time: 1:23.683
+      time: '1:23.683'
     - driver: jan-pawlowski
-      time: 1:23.808
+      time: '1:23.808'
     - driver: ryszard-ochodzki
-      time: 1:23.821
+      time: '1:23.821'
     - driver: bernardo-reckziegel
-      time: 1:24.556
+      time: '1:24.556'
     - driver: clecio-osvaldo-pinto
-      time: 1:24.685
+      time: '1:24.685'
     - driver: joao-carlos-eduardo
-      time: 1:24.772
+      time: '1:24.772'
     - driver: aleksey-romadov
-      time: 1:24.821
+      time: '1:24.821'
     - driver: aljaz-zupancic
-      time: 1:24.899
+      time: '1:24.899'
     - driver: gianluca-gonza
-      time: 1:25.140
+      time: '1:25.140'
     - driver: zdenek-vojtech
-      time: 1:25.270
+      time: '1:25.270'
     - driver: majo-michalovic
-      time: 1:25.321
+      time: '1:25.321'
     - driver: gregory-moore
-      time: 1:25.374
+      time: '1:25.374'
     - driver: james-berg
-      time: 1:25.398
+      time: '1:25.398'
     - driver: andrea-croquentio
-      time: 1:25.597
+      time: '1:25.597'
 race:
   weather:
     type: sunny
     chance: 0
-  fastestLap: null
-  results: []
+  fastestLap: juan-barnard
+  results:
+    - driver: mitja-prevodnik
+      laps: 70
+      time: '1:31:41.539'
+    - driver: jose-reckziegel
+      laps: 70
+      time: '1:31:43.299'
+    - driver: andrej-vidmar
+      laps: 70
+      time: '1:31:46.326'
+    - driver: john-cannon
+      laps: 70
+      time: '1:31:51.103'
+    - driver: remco-raveel
+      laps: 70
+      time: '1:31:51.653'
+    - driver: juan-barnard
+      laps: 70
+      time: '1:31:56.603'
+    - driver: nacer-gonza
+      laps: 70
+      time: '1:31:57.394'
+    - driver: katarzyna-piorecka
+      laps: 70
+      time: '1:31:58.932'
+    - driver: philippe-saintgermain-iii
+      laps: 70
+      time: '1:32:00.434'
+    - driver: robert-kubica-iv
+      laps: 70
+      time: '1:32:00.885'
+    - driver: madalynn-clara
+      laps: 70
+      time: '1:32:02.565'
+    - driver: brendan-mcgee
+      laps: 70
+      time: '1:32:03.763'
+    - driver: fabricio-ze-cruz
+      laps: 70
+      time: '1:32:15.031'
+    - driver: antonio-mateus
+      laps: 70
+      time: '1:32:23.583'
+    - driver: carlos-luque
+      laps: 70
+      time: '1:32:28.399'
+    - driver: miguel-llorens
+      laps: 70
+      time: '1:33:43.924'
+    - driver: ryszard-ochodzki
+      laps: 69
+    - driver: jan-pawlowski
+      laps: 69
+    - driver: bernardo-reckziegel
+      laps: 69
+    - driver: joao-carlos-eduardo
+      laps: 69
+    - driver: aleksey-romadov
+      laps: 69
+    - driver: gianluca-gonza
+      laps: 68
+    - driver: majo-michalovic
+      laps: 68
+    - driver: andrea-croquentio
+      laps: 68
+    - driver: gregory-moore
+      laps: 68
+    - driver: zdenek-vojtech
+      laps: 67
+    - driver: james-berg
+      laps: 66
+    - driver: loki-asen
+      laps: 61
+      dnf: true
+    - driver: aljaz-zupancic
+      laps: 44
+      dnf: true
+    - driver: clecio-osvaldo-pinto
+      laps: 10
+      dnf: true
