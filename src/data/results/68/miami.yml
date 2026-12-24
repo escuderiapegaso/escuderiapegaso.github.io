@@ -4,7 +4,67 @@ qualifying:
   weather:
     type: sunny
     chance: 0
-  results: []
+  results:
+    - driver: mitja-prevodnik
+      time: '1:30.601'
+    - driver: philippe-saintgermain-iii
+      time: '1:30.621'
+    - driver: andrej-vidmar
+      time: '1:30.624'
+    - driver: madalynn-clara
+      time: '1:30.655'
+    - driver: robert-kubica-iv
+      time: '1:30.689'
+    - driver: katarzyna-piorecka
+      time: '1:30.699'
+    - driver: remco-raveel
+      time: '1:30.705'
+    - driver: john-cannon
+      time: '1:30.747'
+    - driver: jose-reckziegel
+      time: '1:30.757'
+    - driver: juan-barnard
+      time: '1:30.782'
+    - driver: antonio-mateus
+      time: '1:30.918'
+    - driver: fabricio-ze-cruz
+      time: '1:30.944'
+    - driver: nacer-gonza
+      time: '1:30.949'
+    - driver: carlos-luque
+      time: '1:31.019'
+    - driver: loki-asen
+      time: '1:31.440'
+    - driver: james-berg
+      time: '1:31.458'
+    - driver: jan-pawlowski
+      time: '1:31.523'
+    - driver: ryszard-ochodzki
+      time: '1:31.549'
+    - driver: bernardo-reckziegel
+      time: '1:32.590'
+    - driver: aljaz-zupancic
+      time: '1:32.612'
+    - driver: miguel-llorens
+      time: '1:32.615'
+    - driver: aleksey-romadov
+      time: '1:32.707'
+    - driver: joao-carlos-eduardo
+      time: '1:32.843'
+    - driver: clecio-osvaldo-pinto
+      time: '1:32.892'
+    - driver: gianluca-gonza
+      time: '1:33.007'
+    - driver: zdenek-vojtech
+      time: '1:33.773'
+    - driver: gregory-moore
+      time: '1:33.980'
+    - driver: andrea-croquentio
+      time: '1:34.110'
+    - driver: majo-michalovic
+      time: '1:34.412'
+    - driver: brendan-mcgee
+      time: '1:34.412'
 race:
   weather:
     type: mostly-sunny
@@ -13,95 +73,95 @@ race:
   results:
     - driver: katarzyna-piorecka
       laps: 57
-      time: 1:32:21.764
+      time: '1:32:21.764'
       dnf: false
     - driver: remco-raveel
       laps: 57
-      time: 1:32:22.478
+      time: '1:32:22.478'
       dnf: false
     - driver: madalynn-clara
       laps: 57
-      time: 1:32:23.935
+      time: '1:32:23.935'
       dnf: false
     - driver: jose-reckziegel
       laps: 57
-      time: 1:32:24.706
+      time: '1:32:24.706'
       dnf: false
     - driver: john-cannon
       laps: 57
-      time: 1:32:25.264
+      time: '1:32:25.264'
       dnf: false
     - driver: juan-barnard
       laps: 57
-      time: 1:32:26.539
+      time: '1:32:26.539'
       dnf: false
     - driver: antonio-mateus
       laps: 57
-      time: 1:32:28.158
+      time: '1:32:28.158'
       dnf: false
     - driver: carlos-luque
       laps: 57
-      time: 1:32:31.145
+      time: '1:32:31.145'
       dnf: false
     - driver: loki-asen
       laps: 57
-      time: 1:32:32.495
+      time: '1:32:32.495'
       dnf: false
     - driver: nacer-gonza
       laps: 57
-      time: 1:32:33.101
+      time: '1:32:33.101'
       dnf: false
     - driver: brendan-mcgee
       laps: 57
-      time: 1:32:33.655
+      time: '1:32:33.655'
       dnf: false
     - driver: miguel-llorens
       laps: 57
-      time: 1:32:38.087
+      time: '1:32:38.087'
       dnf: false
     - driver: ryszard-ochodzki
       laps: 57
-      time: 1:32:40.116
+      time: '1:32:40.116'
       dnf: false
     - driver: jan-pawlowski
       laps: 57
-      time: 1:32:40.765
+      time: '1:32:40.765'
       dnf: false
     - driver: aljaz-zupancic
       laps: 57
-      time: 1:32:41.377
+      time: '1:32:41.377'
       dnf: false
     - driver: bernardo-reckziegel
       laps: 57
-      time: 1:32:47.133
+      time: '1:32:47.133'
       dnf: false
     - driver: joao-carlos-eduardo
       laps: 57
-      time: 1:32:47.647
+      time: '1:32:47.647'
       dnf: false
     - driver: aleksey-romadov
       laps: 57
-      time: 1:32:49.315
+      time: '1:32:49.315'
       dnf: false
     - driver: andrea-croquentio
       laps: 57
-      time: 1:32:54.714
+      time: '1:32:54.714'
       dnf: false
     - driver: majo-michalovic
       laps: 57
-      time: 1:32:55.387
+      time: '1:32:55.387'
       dnf: false
     - driver: gianluca-gonza
       laps: 57
-      time: 1:32:58.315
+      time: '1:32:58.315'
       dnf: false
     - driver: james-berg
       laps: 57
-      time: 1:33:00.120
+      time: '1:33:00.120'
       dnf: false
     - driver: zdenek-vojtech
       laps: 57
-      time: 1:33:44.619
+      time: '1:33:44.619'
       dnf: false
     - driver: clecio-osvaldo-pinto
       laps: 53
