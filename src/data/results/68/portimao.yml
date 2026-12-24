@@ -2,7 +2,67 @@ name: Gran Premio de Portugal
 round: 9
 qualifying:
   weather: null
-  results: []
+  results:
+    - driver: andrej-vidmar
+      time: '1:22.009'
+    - driver: jose-reckziegel
+      time: '1:22.029'
+    - driver: robert-kubica-iv
+      time: '1:22.055'
+    - driver: john-cannon
+      time: '1:22.114'
+    - driver: remco-raveel
+      time: '1:22.120'
+    - driver: philippe-saintgermain-iii
+      time: '1:22.242'
+    - driver: katarzyna-piorecka
+      time: '1:22.249'
+    - driver: juan-barnard
+      time: '1:22.299'
+    - driver: mitja-prevodnik
+      time: '1:22.331'
+    - driver: nacer-gonza
+      time: '1:22.513'
+    - driver: brendan-mcgee
+      time: '1:22.254'
+    - driver: madalynn-clara
+      time: '1:22.286'
+    - driver: fabricio-ze-cruz
+      time: '1:22.329'
+    - driver: antonio-mateus
+      time: '1:22.391'
+    - driver: miguel-llorens
+      time: '1:22.562'
+    - driver: carlos-luque
+      time: '1:22.706'
+    - driver: ryszard-ochodzki
+      time: '1:22.731'
+    - driver: jan-pawlowski
+      time: '1:22.917'
+    - driver: loki-asen
+      time: '1:22.993'
+    - driver: james-berg
+      time: '1:23.122'
+    - driver: aleksey-romadov
+      time: '1:23.841'
+    - driver: bernardo-reckziegel
+      time: '1:23.851'
+    - driver: aljaz-zupancic
+      time: '1:23.938'
+    - driver: clecio-osvaldo-pinto
+      time: '1:24.057'
+    - driver: joao-carlos-eduardo
+      time: '1:24.123'
+    - driver: gianluca-gonza
+      time: '1:24.174'
+    - driver: gregory-moore
+      time: '1:24.370'
+    - driver: andrea-croquentio
+      time: '1:24.900'
+    - driver: majo-michalovic
+      time: '1:24.936'
+    - driver: zdenek-vojtech
+      time: '1:33.707'
 race:
   weather: null
   fastestLap: philippe-saintgermain-iii
