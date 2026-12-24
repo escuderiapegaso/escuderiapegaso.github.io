@@ -2,7 +2,67 @@ name: Gran Premio de China
 round: 5
 qualifying:
   weather: null
-  results: []
+  results:
+    - driver: philippe-saintgermain-iii
+      time: '1:45.982'
+    - driver: andrej-vidmar
+      time: '1:46.012'
+    - driver: mitja-prevodnik
+      time: '1:46.084'
+    - driver: jose-reckziegel
+      time: '1:46.090'
+    - driver: john-cannon
+      time: '1:46.109'
+    - driver: juan-barnard
+      time: '1:46.118'
+    - driver: robert-kubica-iv
+      time: '1:46.304'
+    - driver: brendan-mcgee
+      time: '1:46.431'
+    - driver: fabricio-ze-cruz
+      time: '1:46.649'
+    - driver: katarzyna-piorecka
+      time: '1:46.762'
+    - driver: nacer-gonza
+      time: '1:46.628'
+    - driver: carlos-luque
+      time: '1:46.733'
+    - driver: miguel-llorens
+      time: '1:46.744'
+    - driver: jan-pawlowski
+      time: '1:46.958'
+    - driver: ryszard-ochodzki
+      time: '1:47.005'
+    - driver: loki-asen
+      time: '1:47.024'
+    - driver: james-berg
+      time: '1:47.279'
+    - driver: aljaz-zupancic
+      time: '1:47.928'
+    - driver: bernardo-reckziegel
+      time: '1:47.997'
+    - driver: aleksey-romadov
+      time: '1:48.301'
+    - driver: antonio-mateus
+      time: '1:48.384'
+    - driver: clecio-osvaldo-pinto
+      time: '1:48.635'
+    - driver: joao-carlos-eduardo
+      time: '1:48.774'
+    - driver: gregory-moore
+      time: '1:49.021'
+    - driver: zdenek-vojtech
+      time: '1:49.449'
+    - driver: andrea-croquentio
+      time: '1:49.639'
+    - driver: majo-michalovic
+      time: '1:49.675'
+    - driver: remco-raveel
+      time: '1:49.781'
+    - driver: madalynn-clara
+      time: '1:50.234'
+    - driver: gianluca-gonza
+      time: '1:50.388'
 race:
   weather: null
   fastestLap: madalynn-clara
