@@ -81,3 +81,66 @@ race:
     - driver: gianluca-gonza
       laps: 10
       dnf: true
+qualifying:
+  weather: null
+  results:
+    - driver: andrej-vidmar
+      time: '1:33.084'
+    - driver: philippe-saintgermain-iii
+      time: '1:33.110'
+    - driver: robert-kubica-iv
+      time: '1:33.218'
+    - driver: remco-raveel
+      time: '1:33.240'
+    - driver: jose-reckziegel
+      time: '1:33.243'
+    - driver: john-cannon
+      time: '1:33.261'
+    - driver: madalynn-clara
+      time: '1:33.272'
+    - driver: katarzyna-piorecka
+      time: '1:33.329'
+    - driver: mitja-prevodnik
+      time: '1:33.429'
+    - driver: nacer-gonza
+      time: '1:33.588'
+    - driver: brendan-mcgee
+      time: '1:33.391'
+    - driver: juan-barnard
+      time: '1:33.544'
+    - driver: antonio-mateus
+      time: '1:33.595'
+    - driver: fabricio-ze-cruz
+      time: '1:33.607'
+    - driver: carlos-luque
+      time: '1:33.727'
+    - driver: loki-asen
+      time: '1:33.881'
+    - driver: ryszard-ochodzki
+      time: '1:34.106'
+    - driver: jan-pawlowski
+      time: '1:34.170'
+    - driver: james-berg
+      time: '1:34.272'
+    - driver: miguel-llorens
+      time: '1:34.376'
+    - driver: aljaz-zupancic
+      time: '1:35.015'
+    - driver: bernardo-reckziegel
+      time: '1:35.063'
+    - driver: aleksey-romadov
+      time: '1:35.266'
+    - driver: clecio-osvaldo-pinto
+      time: '1:35.274'
+    - driver: joao-carlos-eduardo
+      time: '1:35.362'
+    - driver: zdenek-vojtech
+      time: '1:35.884'
+    - driver: majo-michalovic
+      time: '1:35.930'
+    - driver: gregory-moore
+      time: '1:36.330'
+    - driver: andrea-croquentio
+      time: '1:37.045'
+    - driver: gianluca-gonza
+      time: '1:37.045'
