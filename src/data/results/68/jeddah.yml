@@ -2,7 +2,67 @@ name: Gran Premio de Arabia Saudí
 round: 2
 qualifying:
   weather: null
-  results: []
+  results:
+    - driver: andrej-vidmar
+      time: '1:29.784'
+    - driver: juan-barnard
+      time: '1:29.885'
+    - driver: jose-reckziegel
+      time: '1:29.966'
+    - driver: remco-raveel
+      time: '1:29.970'
+    - driver: philippe-saintgermain-iii
+      time: '1:30.008'
+    - driver: katarzyna-piorecka
+      time: '1:30.245'
+    - driver: john-cannon
+      time: '1:30.260'
+    - driver: robert-kubica-iv
+      time: '1:30.317'
+    - driver: mitja-prevodnik
+      time: '1:30.696'
+    - driver: madalynn-clara
+      time: '1:31.044'
+    - driver: brendan-mcgee
+      time: '1:30.046'
+    - driver: fabricio-ze-cruz
+      time: '1:30.159'
+    - driver: nacer-gonza
+      time: '1:30.173'
+    - driver: antonio-mateus
+      time: '1:30.281'
+    - driver: miguel-llorens
+      time: '1:30.522'
+    - driver: ryszard-ochodzki
+      time: '1:30.735'
+    - driver: loki-asen
+      time: '1:30.950'
+    - driver: james-berg
+      time: '1:31.032'
+    - driver: jan-pawlowski
+      time: '1:31.109'
+    - driver: carlos-luque
+      time: '1:31.172'
+    - driver: bernardo-reckziegel
+      time: '1:31.883'
+    - driver: aleksey-romadov
+      time: '1:31.942'
+    - driver: aljaz-zupancic
+      time: '1:31.993'
+    - driver: clecio-osvaldo-pinto
+      time: '1:32.086'
+    - driver: joao-carlos-eduardo
+      time: '1:32.152'
+    - driver: gianluca-gonza
+      time: '1:33.256'
+    - driver: majo-michalovic
+      time: '1:33.269'
+    - driver: gregory-moore
+      time: '1:33.419'
+    - driver: zdenek-vojtech
+      time: '1:33.712'
+    - driver: andrea-croquentio
+      time: '1:35.731'
 race:
   weather: null
   fastestLap: andrej-vidmar
