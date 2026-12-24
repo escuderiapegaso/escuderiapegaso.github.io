@@ -1,11 +1,69 @@
 name: Gran Premio de Singapur
 round: 18
-
 qualifying:
-  weather:
-  results: []
-
+  weather: null
+  results:
+    - driver: mitja-prevodnik
+      time: '1:45.077'
+    - driver: juan-barnard
+      time: '1:45.105'
+    - driver: remco-raveel
+      time: '1:45.131'
+    - driver: andrej-vidmar
+      time: '1:45.172'
+    - driver: jose-reckziegel
+      time: '1:45.188'
+    - driver: madalynn-clara
+      time: '1:45.240'
+    - driver: robert-kubica-iv
+      time: '1:45.301'
+    - driver: philippe-saintgermain-iii
+      time: '1:45.356'
+    - driver: nacer-gonza
+      time: '1:45.372'
+    - driver: katarzyna-piorecka
+      time: '1:45.547'
+    - driver: john-cannon
+      time: '1:45.432'
+    - driver: fabricio-ze-cruz
+      time: '1:45.615'
+    - driver: brendan-mcgee
+      time: '1:45.641'
+    - driver: antonio-mateus
+      time: '1:45.704'
+    - driver: miguel-llorens
+      time: '1:45.769'
+    - driver: loki-asen
+      time: '1:45.881'
+    - driver: jan-pawlowski
+      time: '1:45.987'
+    - driver: ryszard-ochodzki
+      time: '1:46.339'
+    - driver: james-berg
+      time: '1:46.354'
+    - driver: carlos-luque
+      time: '1:46.382'
+    - driver: aljaz-zupancic
+      time: '1:47.010'
+    - driver: bernardo-reckziegel
+      time: '1:47.102'
+    - driver: clecio-osvaldo-pinto
+      time: '1:47.575'
+    - driver: aleksey-romadov
+      time: '1:47.708'
+    - driver: joao-carlos-eduardo
+      time: '1:47.877'
+    - driver: gregory-moore
+      time: '1:49.255'
+    - driver: andrea-croquentio
+      time: '1:54.906'
+    - driver: gianluca-gonza
+      time: '1:55.441'
+    - driver: zdenek-vojtech
+      time: '1:57.501'
+    - driver: majo-michalovic
+      time: '1:57.979'
 race:
-  weather:
-  fastestLap:
+  weather: null
+  fastestLap: null
   results: []
