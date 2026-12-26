@@ -65,5 +65,95 @@ qualifying:
       time: '1:57.979'
 race:
   weather: null
-  fastestLap: null
-  results: []
+  fastestLap: juan-barnard
+  results:
+    - driver: juan-barnard
+      laps: 61
+      time: '1:46:05.920'
+    - driver: philippe-saintgermain-iii
+      laps: 61
+      time: '1:46:06.525'
+    - driver: mitja-prevodnik
+      laps: 61
+      time: '1:46:07.041'
+    - driver: katarzyna-piorecka
+      laps: 61
+      time: '1:46:07.753'
+    - driver: john-cannon
+      laps: 61
+      time: '1:46:08.287'
+    - driver: jose-reckziegel
+      laps: 61
+      time: '1:46:08.887'
+    - driver: andrej-vidmar
+      laps: 61
+      time: '1:46:10.611'
+    - driver: nacer-gonza
+      laps: 61
+      time: '1:46:13.666'
+    - driver: robert-kubica-iv
+      laps: 61
+      time: '1:46:14.049'
+    - driver: loki-asen
+      laps: 61
+      time: '1:46:14.705'
+    - driver: antonio-mateus
+      laps: 61
+      time: '1:46:15.395'
+    - driver: remco-raveel
+      laps: 61
+      time: '1:46:15.976'
+    - driver: brendan-mcgee
+      laps: 61
+      time: '1:46:20.230'
+    - driver: bernardo-reckziegel
+      laps: 61
+      time: '1:46:21.182'
+    - driver: aljaz-zupancic
+      laps: 61
+      time: '1:46:21.936'
+    - driver: miguel-llorens
+      laps: 61
+      time: '1:46:22.355'
+    - driver: ryszard-ochodzki
+      laps: 61
+      time: '1:46:22.613'
+    - driver: carlos-luque
+      laps: 61
+      time: '1:46:27.944'
+    - driver: clecio-osvaldo-pinto
+      laps: 61
+      time: '1:46:27.993'
+    - driver: aleksey-romadov
+      laps: 61
+      time: '1:46:32.828'
+    - driver: gianluca-gonza
+      laps: 61
+      time: '1:46:33.180'
+    - driver: james-berg
+      laps: 61
+      time: '1:46:34.370'
+    - driver: gregory-moore
+      laps: 61
+      time: '1:46:35.594'
+    - driver: zdenek-vojtech
+      laps: 61
+      time: '1:46:54.643'
+    - driver: majo-michalovic
+      laps: 61
+      time: '1:47:02.243'
+    - driver: joao-carlos-eduardo
+      laps: 52
+      dnf: true
+    - driver: andrea-croquentio
+      laps: 48
+      dnf: true
+    - driver: madalynn-clara
+      laps: 40
+      dnf: true
+    - driver: fabricio-ze-cruz
+      laps: 13
+      dnf: true
+    - driver: jan-pawlowski
+      laps: 8
+      dnf: true
